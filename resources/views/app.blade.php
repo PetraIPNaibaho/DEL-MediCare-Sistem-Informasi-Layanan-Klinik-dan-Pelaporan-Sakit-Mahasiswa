@@ -255,13 +255,8 @@ $logoKlinikDel     = asset('images/logo-klinik-del.png');
 
   <!-- Footer (Hidden on Login Screen, Shown when Authenticated) -->
   <footer id="global-footer" class="bg-white border-t border-slate-200 py-4 text-center text-xs text-[#64748B] mt-auto hidden">
-    <div class="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+    <div class="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center">
       <p>&copy; 2026 Institut Teknologi Del &mdash; DEL-MediCare | Klinik Pratama Yayasan Del</p>
-      <div class="flex items-center gap-4 text-[#64748B]">
-        <button type="button" onclick="window.App.openContactModal()" class="hover:text-[#35539E] font-medium hover:underline">Kontak &amp; Lokasi Klinik</button>
-        <span>&bull;</span>
-        <button type="button" onclick="window.App.showPublicVerifyPrompt()" class="hover:text-[#35539E] font-medium hover:underline">Cek Keaslian e-Surat</button>
-      </div>
     </div>
   </footer>
 

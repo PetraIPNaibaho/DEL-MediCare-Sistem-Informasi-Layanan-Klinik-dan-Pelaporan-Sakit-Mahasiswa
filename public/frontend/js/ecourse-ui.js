@@ -22,28 +22,6 @@ const ECourseUI = {
           subtitle: 'Daftar antrean pemeriksaan mandiri atau ajukan penjemputan dari asrama.',
           actionLabel: 'Buka Formulir',
           onclick: 'window.MahasiswaView.openRequestModal()'
-        },
-        {
-          id: 'mhs-riwayat',
-          category: 'Rekam Medis',
-          banner: 'ecourse-banner-lavender',
-          icon: 'clipboard-list',
-          badge: `${m.historyCount ?? 0} Kunjungan`,
-          title: 'Riwayat Medis',
-          subtitle: 'Lihat catatan diagnosa, hasil pemeriksaan, dan resep dokter.',
-          actionLabel: 'Buka Riwayat',
-          onclick: "window.App.switchTab('history')"
-        },
-        {
-          id: 'mhs-esurat',
-          category: 'Dokumen Digital',
-          banner: 'ecourse-banner-amber',
-          icon: 'file-badge',
-          badge: `${m.letterCount ?? 0} e-Surat`,
-          title: 'e-Surat Keterangan Sakit',
-          subtitle: 'Akses surat keterangan sakit digital yang terhubung ke Dosen dan Pembina Asrama.',
-          actionLabel: 'Lihat e-Surat',
-          onclick: "window.App.switchTab('letters')"
         }
       ];
     }
@@ -139,7 +117,7 @@ const ECourseUI = {
           icon: 'file-check',
           badge: `${m.lettersToday ?? 0} Terbit`,
           title: 'Penerbitan e-Surat Sakit Digital',
-          subtitle: 'Terbitkan surat sakit digital terhubung ke Dosen dan Pembina Asrama.',
+          subtitle: 'Terbitkan surat sakit digital terhubung ke Dosen dan Keasramaan.',
           actionLabel: 'Kelola e-Surat',
           onclick: "window.App.switchTab('letters')"
         },
@@ -160,8 +138,8 @@ const ECourseUI = {
           banner: 'ecourse-banner-rose',
           icon: 'phone-call',
           badge: 'Siaga Kampus',
-          title: 'Koordinasi Driver & Asrama',
-          subtitle: 'Kontak cepat ambulans, pembina asrama, dan lokasi Klinik Pratama.',
+          title: 'Koordinasi Driver & Keasramaan',
+          subtitle: 'Kontak cepat ambulans, pihak Keasramaan, dan lokasi Klinik Pratama.',
           actionLabel: 'Buka Kontak',
           onclick: 'window.App.openContactModal()'
         }
@@ -301,9 +279,13 @@ const ECourseUI = {
     });
     const escapedQuery = String(this.searchQuery || '').replace(/"/g, '&quot;');
 
-    const overviewTitle = role === Config.ROLES.MAHASISWA
+    const isMahasiswa = role === Config.ROLES.MAHASISWA;
+    const overviewTitle = isMahasiswa
       ? 'Layanan Kesehatan Mahasiswa'
       : 'Layanan Kesehatan DEL-MediCare';
+    const gridClass = visibleCards.length === 1
+      ? 'grid grid-cols-1 max-w-xl gap-4'
+      : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4';
 
     return `
       <section class="ecourse-surface p-5 sm:p-6 space-y-5" id="ecourse-overview-section">
@@ -312,6 +294,7 @@ const ECourseUI = {
           <p class="text-xs text-[#64748B] mt-0.5">DEL-MediCare &bull; Peran: <span class="font-semibold text-[#35539E]">${roleLabel}</span></p>
         </div>
 
+        ${isMahasiswa ? '' : `
         <!-- Toolbar Pencarian & Filter -->
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           <div class="relative shrink-0">
@@ -328,9 +311,10 @@ const ECourseUI = {
                    class="w-full h-9 pl-8 pr-3 text-xs text-[#1E293B] placeholder-slate-400 bg-white border border-[#CBD5E1] rounded-md focus:outline-none focus:border-[#35539E] focus:ring-2 focus:ring-[#35539E]/15 transition">
           </div>
         </div>
+        `}
 
-        <!-- 3-Column Responsive Geometric Pastel Card Grid -->
-        <div id="ecourse-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Card Grid -->
+        <div id="ecourse-cards-grid" class="${gridClass}">
           ${this.renderCardsHtml(visibleCards)}
         </div>
       </section>

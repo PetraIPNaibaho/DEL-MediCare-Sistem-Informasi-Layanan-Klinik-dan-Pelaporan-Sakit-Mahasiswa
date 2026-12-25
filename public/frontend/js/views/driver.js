@@ -303,30 +303,6 @@ const DriverView = {
               </div>
             </section>
 
-            <!-- Compact Armada Status Roster -->
-            <section class="bg-white rounded-lg border border-[#E2E8F0] shadow-2xs overflow-hidden">
-              <div class="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F4F6F9]/60">
-                <h3 class="text-sm font-bold text-[#1E293B]">Status Armada Kampus</h3>
-                <span class="text-[11px] font-semibold text-[#35539E]">${this.fleetData.length} Unit</span>
-              </div>
-              <div class="p-4 space-y-2.5">
-                ${this.fleetData.map(item => {
-                  const isBusy = item.status === 'ON_TRIP';
-                  return `
-                    <div class="p-3 rounded-md border border-[#E2E8F0] bg-white flex items-center justify-between gap-2">
-                      <div class="min-w-0">
-                        <div class="text-xs font-bold text-[#1E293B] truncate">${item.unit || 'Shuttle Medis'} &mdash; ${item.name}</div>
-                        <div class="text-[11px] text-[#64748B] font-mono">${item.identifier || '-'} | ${item.phone || '-'}</div>
-                      </div>
-                      <span class="px-2 py-0.5 rounded text-[10px] font-semibold shrink-0 ${isBusy ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
-                        ${isBusy ? 'Bertugas' : 'Standby'}
-                      </span>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </section>
-
           </div>
         </div>
 

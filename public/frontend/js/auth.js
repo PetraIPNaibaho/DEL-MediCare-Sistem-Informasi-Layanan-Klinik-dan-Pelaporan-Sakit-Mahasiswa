@@ -261,23 +261,23 @@ const Auth = {
             <div class="space-y-1.5">
               <label class="block text-xs font-medium text-[#64748B]">Peran Pengguna</label>
               <div class="grid grid-cols-5 gap-1.5" id="role-selector-group">
-                <button type="button" onclick="window.Auth.selectRole('mahasiswa')" class="role-btn px-1.5 py-2 rounded-md border-2 border-[#35539E] bg-[#EEF2FB] text-[#35539E] font-semibold text-[11px] sm:text-xs transition flex flex-col items-center justify-center gap-1 min-w-0" data-role="mahasiswa">
+                <button type="button" onclick="window.Auth.selectRole('mahasiswa')" class="role-btn px-1 py-2 rounded-md border-2 border-[#35539E] bg-[#EEF2FB] text-[#35539E] font-semibold text-[10px] sm:text-[11px] transition flex flex-col items-center justify-center gap-1 min-w-0" data-role="mahasiswa">
                   <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-[#35539E] shrink-0"></i>
                   <span class="truncate">Mahasiswa</span>
                 </button>
-                <button type="button" onclick="window.Auth.selectRole('driver')" class="role-btn px-1.5 py-2 rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-[11px] sm:text-xs transition flex flex-col items-center justify-center gap-1 min-w-0" data-role="driver">
+                <button type="button" onclick="window.Auth.selectRole('driver')" class="role-btn px-1 py-2 rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-[10px] sm:text-[11px] transition flex flex-col items-center justify-center gap-1 min-w-0" data-role="driver">
                   <i data-lucide="car" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
                   <span class="truncate">Driver</span>
                 </button>
-                <button type="button" onclick="window.Auth.selectRole('klinik')" class="role-btn px-1.5 py-2 rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-[11px] sm:text-xs transition flex flex-col items-center justify-center gap-1 min-w-0" data-role="klinik">
+                <button type="button" onclick="window.Auth.selectRole('klinik')" class="role-btn px-1 py-2 rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-[10px] sm:text-[11px] transition flex flex-col items-center justify-center gap-1 min-w-0" data-role="klinik">
                   <i data-lucide="stethoscope" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
                   <span class="truncate">Klinik</span>
                 </button>
-                <button type="button" onclick="window.Auth.selectRole('keasramaan')" class="role-btn px-1.5 py-2 rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-[11px] sm:text-xs transition flex flex-col items-center justify-center gap-1 min-w-0" data-role="keasramaan">
+                <button type="button" onclick="window.Auth.selectRole('keasramaan')" class="role-btn px-1 py-2 rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-[10px] sm:text-[11px] transition flex flex-col items-center justify-center gap-1 min-w-0" data-role="keasramaan">
                   <i data-lucide="home" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-                  <span class="truncate">Asrama</span>
+                  <span class="truncate">Keasramaan</span>
                 </button>
-                <button type="button" onclick="window.Auth.selectRole('dosen')" class="role-btn px-1.5 py-2 rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-[11px] sm:text-xs transition flex flex-col items-center justify-center gap-1 min-w-0" data-role="dosen">
+                <button type="button" onclick="window.Auth.selectRole('dosen')" class="role-btn px-1 py-2 rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-[10px] sm:text-[11px] transition flex flex-col items-center justify-center gap-1 min-w-0" data-role="dosen">
                   <i data-lucide="book-open" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
                   <span class="truncate">Dosen</span>
                 </button>
@@ -340,10 +340,10 @@ const Auth = {
       const icon = btn.querySelector('svg, i');
 
       if (isSelected) {
-        btn.className = 'role-btn px-1.5 py-2 rounded-md border-2 border-[#35539E] bg-[#EEF2FB] text-[#35539E] font-semibold text-[11px] sm:text-xs transition flex flex-col items-center justify-center gap-1 min-w-0';
+        btn.className = 'role-btn px-1 py-2 rounded-md border-2 border-[#35539E] bg-[#EEF2FB] text-[#35539E] font-semibold text-[10px] sm:text-[11px] transition flex flex-col items-center justify-center gap-1 min-w-0';
         if (icon) icon.setAttribute('class', 'w-3.5 h-3.5 text-[#35539E] shrink-0');
       } else {
-        btn.className = 'role-btn px-1.5 py-2 rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-[11px] sm:text-xs transition flex flex-col items-center justify-center gap-1 min-w-0';
+        btn.className = 'role-btn px-1 py-2 rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-[10px] sm:text-[11px] transition flex flex-col items-center justify-center gap-1 min-w-0';
         if (icon) icon.setAttribute('class', 'w-3.5 h-3.5 text-slate-400 shrink-0');
       }
     });
@@ -363,7 +363,7 @@ const Auth = {
         usernameLabel.textContent = 'Username Tenaga Medis / Dokter';
         userInput.placeholder = 'Masukkan ID dokter / perawat...';
       } else if (role === 'keasramaan') {
-        usernameLabel.textContent = 'Username Pembina Asrama / ID';
+        usernameLabel.textContent = 'Username Keasramaan / ID';
         userInput.placeholder = 'Masukkan akun keasramaan...';
       } else if (role === 'dosen') {
         usernameLabel.textContent = 'Username Dosen / NIDN';

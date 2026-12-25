@@ -82,8 +82,7 @@ const KlinikView = {
     return [
       { id: 'dashboard', label: 'Dashboard', icon: 'layout-grid' },
       { id: 'queue', label: 'Antrean Pasien', icon: 'users' },
-      { id: 'letters', label: 'e-Surat Sakit', icon: 'file-text' },
-      { id: 'history', label: 'Stok Obat & Arsip', icon: 'archive' }
+      { id: 'letters', label: 'e-Surat Sakit', icon: 'file-text' }
     ];
   },
 
@@ -516,7 +515,7 @@ const KlinikView = {
           <div class="flex items-center justify-between">
             <div>
               <span class="text-xs font-black text-teal-950 block">Rekomendasi Istirahat & Penerbitan e-Surat:</span>
-              <span class="text-[11px] text-teal-700">Tersinkronisasi langsung ke Presensi Dosen & Izin Asrama</span>
+              <span class="text-[11px] text-teal-700">Tersinkronisasi langsung ke Presensi Dosen &amp; Keasramaan</span>
             </div>
             <div class="flex items-center gap-3">
               <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 cursor-pointer">

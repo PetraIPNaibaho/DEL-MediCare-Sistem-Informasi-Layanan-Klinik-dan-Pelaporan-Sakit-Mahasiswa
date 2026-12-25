@@ -661,7 +661,7 @@ const MahasiswaView = {
 
   shareToWhatsApp(nomor, nama, mulai, selesai) {
     const text = encodeURIComponent(
-      `Halo Bapak/Ibu Dosen & Pembina Asrama, saya ${nama} menginformasikan bahwa saya berhalangan hadir karena sakit dan telah diperiksa oleh Dokter Klinik IT Del.\n\n` +
+      `Halo Bapak/Ibu Dosen & Keasramaan, saya ${nama} menginformasikan bahwa saya berhalangan hadir karena sakit dan telah diperiksa oleh Dokter Klinik IT Del.\n\n` +
       `No. e-Surat Sakit: ${nomor}\n` +
       `Periode Izin: ${mulai} s.d ${selesai}\n\n` +
       `Surat dapat dicek keasliannya melalui portal DEL-MediCare.`
@@ -1018,7 +1018,7 @@ const MahasiswaView = {
             </div>
             <div>
               <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700">Pendampingan Asrama</span>
-              <div class="text-sm font-extrabold text-slate-900">Keasramaan &amp; Warden Asrama</div>
+              <div class="text-sm font-extrabold text-slate-900">Pihak Keasramaan</div>
               <div class="text-xs text-teal-700 font-mono font-bold">0813-9876-5432</div>
               <div class="text-[11px] text-slate-500">Bpk. Kristian Sihombing &bull; Pengurus Keasramaan IT Del</div>
             </div>
@@ -1028,7 +1028,7 @@ const MahasiswaView = {
               <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
               <span>Telepon</span>
             </a>
-            <a href="https://wa.me/6281398765432?text=${encodeURIComponent('Halo Pembina Asrama IT Del, saya sedang sakit dan membutuhkan bantuan pendampingan di asrama.')}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 bg-white hover:bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold rounded-xl flex items-center gap-1.5 transition">
+            <a href="https://wa.me/6281398765432?text=${encodeURIComponent('Halo Pihak Keasramaan IT Del, saya sedang sakit dan membutuhkan bantuan pendampingan di asrama.')}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 bg-white hover:bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold rounded-xl flex items-center gap-1.5 transition">
               <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
               <span>WhatsApp</span>
             </a>

@@ -45,8 +45,7 @@ const DosenView = {
   getNavItems() {
     return [
       { id: 'dashboard', label: 'Dashboard', icon: 'layout-grid' },
-      { id: 'absent', label: 'Daftar Izin Sakit', icon: 'clipboard-list' },
-      { id: 'verify', label: 'Cek e-Surat', icon: 'shield-check' }
+      { id: 'absent', label: 'Daftar Izin Sakit', icon: 'clipboard-list' }
     ];
   },
 
