@@ -62,10 +62,12 @@ class PickupRequest extends Model
         return $query->whereDate('queue_date', today());
     }
 
-    /** Contoh: "R001" */
+    /** Contoh: "R001" (selaras dengan nomor_antrean harian agar tidak pernah meleset) */
     public function kode(): string
     {
-        return 'R'.str_pad((string) $this->id, 3, '0', STR_PAD_LEFT);
+        $seq = $this->nomor_antrean > 0 ? $this->nomor_antrean : $this->id;
+
+        return 'R'.str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
     }
 
     /** Contoh: "#05" */

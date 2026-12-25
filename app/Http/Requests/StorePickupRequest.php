@@ -44,6 +44,7 @@ class StorePickupRequest extends FormRequest
             'needs_pickup' => ['required', 'boolean'],
             'pickup_location' => ['nullable', 'required_if:needs_pickup,true', 'string', 'min:2', 'max:255'],
             'lokasi' => ['required', 'string', 'min:2', 'max:255'],
+            'last_queue_number' => ['nullable', 'integer', 'min:0', 'max:9999'],
         ];
     }
 

@@ -65,10 +65,13 @@ class MahasiswaController extends Controller
         $needsPickup = $request->boolean('needs_pickup', true);
 
         $pickup = DB::transaction(function () use ($request, $user, $needsPickup) {
-            // Nomor antrean berurutan dan di-reset tiap hari.
-            $next = (int) PickupRequest::whereDate('queue_date', today())
+            // Nomor antrean berurutan dan tidak pernah diulang (termasuk bila antrean sebelumnya dibatalkan
+            // atau container serverless baru mengalami cold-start).
+            $dbMaxToday = (int) PickupRequest::whereDate('queue_date', today())
                 ->lockForUpdate()
-                ->max('nomor_antrean') + 1;
+                ->max('nomor_antrean');
+            $clientLastQueue = max(0, (int) ($request->validated('last_queue_number') ?? 0));
+            $next = max($dbMaxToday, $clientLastQueue) + 1;
 
             $initialStatus = $needsPickup ? RequestStatus::Waiting : RequestStatus::WaitingExam;
             $lokasi = $needsPickup

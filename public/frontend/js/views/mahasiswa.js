@@ -9,6 +9,32 @@ const MahasiswaView = {
   currentTab: 'dashboard',
   _countdownTimer: null,
 
+  getDailyQueueStorageKey() {
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `medicare_last_queue_${yyyy}-${mm}-${dd}`;
+  },
+
+  getLastQueueNumber() {
+    try {
+      const val = parseInt(localStorage.getItem(this.getDailyQueueStorageKey()) || '0', 10);
+      return Number.isFinite(val) && val > 0 ? val : 0;
+    } catch (e) {
+      return 0;
+    }
+  },
+
+  recordQueueNumber(num) {
+    const parsed = parseInt(num, 10);
+    if (!Number.isFinite(parsed) || parsed <= 0) return;
+    try {
+      const nextMax = Math.max(this.getLastQueueNumber(), parsed);
+      localStorage.setItem(this.getDailyQueueStorageKey(), String(nextMax));
+    } catch (e) {}
+  },
+
   SYMPTOM_CHIPS: [
     'Demam tinggi',
     'Pusing / sakit kepala',
@@ -157,6 +183,9 @@ const MahasiswaView = {
     const data = res.data;
     const stats = data.stats || {};
     const active = data.request_aktif;
+    if (active?.nomor_antrean) {
+      this.recordQueueNumber(active.nomor_antrean);
+    }
     const user = data.user || Auth.getUser();
     const statusInfo = active ? this.getUnifiedStatusHeadline(active) : null;
     const needsPickup = active ? active.needs_pickup !== false : false;
@@ -1261,10 +1290,14 @@ const MahasiswaView = {
         keluhan,
         needs_pickup: needsPickup,
         pickup_location: needsPickup ? pickupLocation : null,
-        pickup_location_custom: needsPickup && pickupLocation === 'Lainnya' ? pickupLocationCustom : null
+        pickup_location_custom: needsPickup && pickupLocation === 'Lainnya' ? pickupLocationCustom : null,
+        last_queue_number: this.getLastQueueNumber()
       };
 
       const res = await Api.post('/mahasiswa/requests', payload);
+      if (res.data?.nomor_antrean) {
+        this.recordQueueNumber(res.data.nomor_antrean);
+      }
       Api.toast(
         res.message || (needsPickup ? 'Pendaftaran & permintaan penjemputan berhasil dikirim!' : 'Anda berhasil terdaftar di antrean klinik!'),
         'success'
@@ -1282,8 +1315,15 @@ const MahasiswaView = {
 
   async cancelRequest(id, kode = '') {
     if (!confirm(`Batalkan pendaftaran antrean ${kode}?`)) return;
+    const codeMatch = String(kode || '').match(/(\d+)/);
+    if (codeMatch) {
+      this.recordQueueNumber(codeMatch[1]);
+    }
     try {
       const res = await Api.post(`/mahasiswa/requests/${id}/cancel`);
+      if (res.data?.nomor_antrean) {
+        this.recordQueueNumber(res.data.nomor_antrean);
+      }
       Api.toast(res.message || 'Pendaftaran berhasil dibatalkan.', 'info');
       await this.render(document.getElementById('app-view'), this.currentTab);
     } catch (err) {

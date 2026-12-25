@@ -254,8 +254,8 @@ $logoKlinikDel     = asset('images/logo-klinik-del.png');
   </main>
 
   <!-- Footer (Hidden on Login Screen, Shown when Authenticated) -->
-  <footer id="global-footer" class="bg-white border-t border-slate-200 py-4 text-center text-xs text-[#64748B] mt-auto hidden">
-    <div class="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+  <footer id="global-footer" class="bg-white border-t border-slate-200 py-4 text-left text-xs text-[#64748B] mt-auto hidden">
+    <div class="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-start">
       <p>&copy; 2026 Institut Teknologi Del &mdash; DEL-MediCare | Klinik Pratama Yayasan Del</p>
     </div>
   </footer>
