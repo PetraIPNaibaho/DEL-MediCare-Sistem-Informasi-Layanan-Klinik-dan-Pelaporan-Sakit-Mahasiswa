@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,8 +23,8 @@ class AppServiceProvider extends ServiceProvider
         // Daftarkan model token kustom agar autentikasi token bertahan 24 jam & stateless di Vercel serverless
         \Laravel\Sanctum\Sanctum::usePersonalAccessTokenModel(\App\Models\PersonalAccessToken::class);
 
-        if (app()->environment('production') || env('APP_ENV') === 'production') {
-            \Illuminate\Support\Facades\URL::forceScheme('https');
+        if ($this->app->environment('production') || config('app.env') === 'production') {
+            URL::forceScheme('https');
         }
 
         // Failsafe skema untuk environment SQLite / serverless agar kolom needs_pickup, pickup_location, & pickup_messages selalu tersedia

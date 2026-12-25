@@ -20,7 +20,7 @@ const PublicVerifyView = {
           <form onsubmit="window.PublicVerifyView.handleVerify(event)" class="space-y-4">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Tempel Tautan Bagikan / Signed URL Surat:</label>
-              <textarea id="verify-url-input" required rows="3" class="w-full text-xs font-mono p-3 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="http://.../api/e-surat/SS-2026-0001/verify?expires=...&signature=..."></textarea>
+              <textarea id="verify-url-input" required rows="3" class="w-full text-xs font-mono p-3 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="https://del-medicare.my.id/api/e-surat/SS-2026-0001/verify?expires=...&signature=..."></textarea>
             </div>
 
             <button type="submit" id="verify-submit-btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-1.5">

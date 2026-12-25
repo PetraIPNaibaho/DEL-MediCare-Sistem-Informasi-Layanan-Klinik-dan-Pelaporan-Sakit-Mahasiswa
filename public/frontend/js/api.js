@@ -49,6 +49,7 @@ const Api = {
     try {
       const response = await fetch(url, {
         ...options,
+        credentials: options.credentials || 'same-origin',
         headers,
         signal: options.signal || controller.signal
       });
@@ -105,7 +106,7 @@ const Api = {
       // Jika error network (misal backend mati atau port salah)
       if (err.name === 'TypeError' && err.message.includes('Failed to fetch')) {
         this.updateStatusDot(false);
-        throw new Error(`Tidak dapat terhubung ke Backend (${baseUrl}). Pastikan Laragon/Laravel sudah berjalan!`);
+        throw new Error(`Tidak dapat terhubung ke server (${baseUrl}). Silakan periksa koneksi Anda atau coba beberapa saat lagi.`);
       }
       
       throw err;

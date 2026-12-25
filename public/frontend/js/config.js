@@ -10,28 +10,30 @@ const Config = {
       return window.LARAVEL_API_URL.replace(/\/+$/, '');
     }
 
-    const saved = localStorage.getItem('medicare_api_url');
-    if (saved) return saved.replace(/\/+$/, '');
-    
-    // 2. Auto-detect jika diakses via Apache Laragon (/public/)
     const loc = window.location;
+    const saved = localStorage.getItem('medicare_api_url');
+    if (saved) {
+      const isStaleLocalhost =
+        loc.protocol === 'https:' &&
+        /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(saved);
+      if (!isStaleLocalhost) {
+        return saved.replace(/\/+$/, '');
+      }
+      localStorage.removeItem('medicare_api_url');
+    }
+
+    // 2. Auto-detect jika diakses via subdirektori /public/
     if (loc.pathname.includes('/public')) {
       const publicBase = loc.pathname.substring(0, loc.pathname.indexOf('/public') + 7);
       return `${loc.origin}${publicBase}/api`;
     }
 
-    // 3. Auto-detect jika dibuka dari folder frontend di Laragon
-    if (loc.pathname.includes('/frontend')) {
-      return `${loc.origin}/backend-laravel/backend/public/api`;
-    }
-
-    // 4. Jika dibuka via php artisan serve di port 8000
-    if (loc.port === '8000') {
+    // 3. Gunakan origin aktif (HTTPS production maupun server lokal) atau relative path
+    if (loc.origin && loc.protocol !== 'file:') {
       return `${loc.origin}/api`;
     }
-    
-    // 5. Default fallback
-    return 'http://localhost:8000/api';
+
+    return '/api';
   },
 
   setApiBaseUrl(url) {

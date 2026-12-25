@@ -15,7 +15,10 @@ $_SERVER['SCRIPT_NAME'] = '/index.php';
 $_SERVER['PHP_SELF'] = '/index.php';
 
 // 1. Pastikan seluruh direktori sementara tersedia di /tmp
+$resolvedViewPath = getenv('VIEW_COMPILED_PATH') ?: (getenv('APP_VIEW_PATH') ?: '/tmp/views');
 $tmpDirs = [
+    '/tmp/views',
+    $resolvedViewPath,
     '/tmp/storage',
     '/tmp/storage/app',
     '/tmp/storage/app/private',
@@ -37,26 +40,38 @@ foreach ($tmpDirs as $dir) {
 
 // 1b. Injeksi default environment serverless langsung di runtime PHP
 // (Vercel modern mengabaikan blok "env" di vercel.json untuk serverless functions)
-$host = $_SERVER['HTTP_HOST'] ?? 'www.del-medicare.my.id';
+$rawHost = $_SERVER['HTTP_HOST'] ?? 'del-medicare.my.id';
+$hostOnly = strtolower(explode(':', $rawHost)[0]);
+$isCustomDomain = $hostOnly === 'del-medicare.my.id' || str_ends_with($hostOnly, '.del-medicare.my.id');
+
 $defaultEnv = [
     'VERCEL' => '1',
     'APP_NAME' => 'DEL-MediCare',
     'APP_ENV' => 'production',
     'APP_DEBUG' => 'false',
-    'APP_URL' => 'https://' . $host,
+    'APP_URL' => 'https://' . $rawHost,
     'APP_CONFIG_CACHE' => '/tmp/config.php',
     'APP_EVENTS_CACHE' => '/tmp/events.php',
     'APP_PACKAGES_CACHE' => '/tmp/packages.php',
     'APP_ROUTES_CACHE' => '/tmp/routes.php',
     'APP_SERVICES_CACHE' => '/tmp/services.php',
-    'VIEW_COMPILED_PATH' => '/tmp/storage/framework/views',
+    'APP_VIEW_PATH' => '/tmp/views',
+    'VIEW_COMPILED_PATH' => $resolvedViewPath,
     'CACHE_STORE' => 'array',
     'CACHE_DRIVER' => 'array',
     'LOG_CHANNEL' => 'stderr',
     'SESSION_DRIVER' => 'cookie',
+    'SESSION_SECURE_COOKIE' => 'true',
+    'SESSION_SAME_SITE' => 'lax',
     'SESSION_LIFETIME' => '1440',
+    'SANCTUM_STATEFUL_DOMAINS' => 'del-medicare.my.id,www.del-medicare.my.id',
     'SANCTUM_EXPIRATION' => '1440',
+    'CORS_ALLOWED_ORIGINS' => 'https://del-medicare.my.id,https://www.del-medicare.my.id',
 ];
+
+if ($isCustomDomain) {
+    $defaultEnv['SESSION_DOMAIN'] = '.del-medicare.my.id';
+}
 
 foreach ($defaultEnv as $key => $val) {
     $existing = getenv($key);
