@@ -161,7 +161,7 @@ const Auth = {
                 <div class="my-1 border-t border-slate-100"></div>
                 <button type="button" onclick="window.Auth.logout()" class="w-full px-4 py-2 text-left text-rose-600 hover:bg-rose-50 font-semibold flex items-center gap-2.5 transition">
                   <i data-lucide="log-out" class="w-4 h-4"></i>
-                  <span>Keluar (Log out)</span>
+                  <span>Keluar</span>
                 </button>
               </div>
             </div>
@@ -195,7 +195,7 @@ const Auth = {
         authSection.innerHTML = `
           <button type="button" onclick="window.App.setView('login')" class="px-4 py-1.5 bg-white hover:bg-[#EEF2FB] text-[#35539E] text-xs font-semibold rounded-md shadow-2xs transition flex items-center gap-1.5">
             <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
-            <span>Log in</span>
+            <span>Masuk</span>
           </button>
         `;
         if (window.lucide) window.lucide.createIcons({ root: authSection });
@@ -231,13 +231,6 @@ const Auth = {
             <p class="text-sm sm:text-[15px] text-blue-100/90 leading-relaxed max-w-md">
               Sistem Informasi Layanan Klinik Pratama &amp; Pelaporan Sakit Mahasiswa kampus IT Del di Laguboti, Toba &mdash; Sumatera Utara.
             </p>
-
-            <div class="pt-2 flex flex-wrap items-center gap-3">
-              <a href="https://www.del.ac.id" target="_blank" rel="noopener noreferrer"
-                 class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white hover:bg-slate-50 text-[#2B468B] font-semibold text-xs sm:text-sm shadow-sm transition">
-                <span>Situs resmi IT Del</span>
-              </a>
-            </div>
           </div>
         </div>
 
@@ -260,8 +253,8 @@ const Auth = {
 
             <!-- Welcome Heading -->
             <div class="space-y-1">
-              <h2 class="text-2xl sm:text-[26px] font-bold text-[#2B2660] tracking-tight">Welcome back</h2>
-              <p class="text-xs sm:text-sm text-[#64748B]">Log in to DEL-MediCare Institut Teknologi Del</p>
+              <h2 class="text-2xl sm:text-[26px] font-bold text-[#2B2660] tracking-tight">Selamat Datang</h2>
+              <p class="text-xs sm:text-sm text-[#64748B]">Masuk ke portal DEL-MediCare Institut Teknologi Del</p>
             </div>
 
             <!-- Clean Horizontal Role Selector Tabs (Active Blue Border #35539E) -->
@@ -302,22 +295,22 @@ const Auth = {
               </div>
 
               <div class="space-y-1.5">
-                <label for="login-password" class="block text-xs sm:text-sm font-medium text-[#1E293B]">Password</label>
+                <label for="login-password" class="block text-xs sm:text-sm font-medium text-[#1E293B]">Kata Sandi</label>
                 <div class="relative">
                   <input type="password" id="login-password" required autocomplete="current-password"
                          class="w-full text-sm pl-3.5 pr-10 py-2.5 bg-white border border-[#CBD5E1] rounded-md text-[#1E293B] placeholder-slate-400 focus:border-[#35539E] focus:ring-2 focus:ring-[#35539E]/20 focus:outline-none transition"
-                         placeholder="Enter your password" value="">
+                         placeholder="Masukkan kata sandi" value="">
                   <button type="button" onclick="window.Auth.togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-[#35539E] transition" title="Tampilkan sandi">
                     <i data-lucide="eye" id="password-toggle-icon" class="w-4 h-4"></i>
                   </button>
                 </div>
               </div>
 
-              <!-- Full-width Royal Blue Log in Button -->
+              <!-- Tombol Masuk -->
               <div class="pt-1">
                 <button type="submit" id="login-submit-btn"
                         class="w-full h-11 bg-[#35539E] hover:bg-[#2B468B] active:bg-[#243B73] text-white font-semibold text-sm rounded-md shadow-xs transition flex items-center justify-center gap-2">
-                  <span>Log in</span>
+                  <span>Masuk</span>
                 </button>
               </div>
             </form>
@@ -326,7 +319,7 @@ const Auth = {
 
           <!-- Footer Notice -->
           <div class="text-center text-[11px] text-slate-400 pt-6">
-            &copy; 2026 Institut Teknologi Del &bull; DEL-MediCare Klinik Pratama Yayasan Del
+            &copy; 2026 Institut Teknologi Del &mdash; DEL-MediCare | Klinik Pratama Yayasan Del
           </div>
         </div>
 

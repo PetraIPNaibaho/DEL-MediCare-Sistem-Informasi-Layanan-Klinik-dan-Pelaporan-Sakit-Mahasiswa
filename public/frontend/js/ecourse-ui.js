@@ -19,7 +19,7 @@ const ECourseUI = {
           icon: 'heart-pulse',
           badge: m.hasActive ? 'Antrean Aktif' : 'Siaga 24 Jam',
           title: 'Lapor Sakit & Antrean Klinik',
-          subtitle: 'Form Pendaftaran Antrean Klinik • Pilih datang mandiri atau dijemput armada asrama',
+          subtitle: 'Daftar antrean pemeriksaan mandiri atau ajukan penjemputan dari asrama.',
           actionLabel: 'Buka Formulir',
           onclick: 'window.MahasiswaView.openRequestModal()'
         },
@@ -29,9 +29,9 @@ const ECourseUI = {
           banner: 'ecourse-banner-lavender',
           icon: 'clipboard-list',
           badge: `${m.historyCount ?? 0} Kunjungan`,
-          title: 'Riwayat Pemeriksaan & Resep',
-          subtitle: 'Riwayat Medis Mahasiswa • Catatan diagnosa & riwayat pengobatan klinik',
-          actionLabel: 'Buka Riwayat Medis',
+          title: 'Riwayat Medis',
+          subtitle: 'Lihat catatan diagnosa, hasil pemeriksaan, dan resep dokter.',
+          actionLabel: 'Buka Riwayat',
           onclick: "window.App.switchTab('history')"
         },
         {
@@ -41,8 +41,8 @@ const ECourseUI = {
           icon: 'file-badge',
           badge: `${m.letterCount ?? 0} e-Surat`,
           title: 'e-Surat Keterangan Sakit',
-          subtitle: 'e-Surat Sakit Digital • Tersinkron otomatis ke Dosen & Pembina Asrama',
-          actionLabel: 'Buka e-Surat Sakit',
+          subtitle: 'Akses surat keterangan sakit digital yang terhubung ke Dosen dan Pembina Asrama.',
+          actionLabel: 'Lihat e-Surat',
           onclick: "window.App.switchTab('letters')"
         }
       ];
@@ -56,9 +56,9 @@ const ECourseUI = {
           banner: 'ecourse-banner-mint',
           icon: 'layers',
           badge: `${m.waitingCount ?? 0} Menunggu`,
-          title: 'Antrean Penjemputan Aktif (Batching)',
-          subtitle: 'Dispatch Transportasi • Terima batch penjemputan mahasiswa sakit',
-          actionLabel: 'Buka Batch Queue',
+          title: 'Antrean Penjemputan Aktif',
+          subtitle: 'Terima dan kelola batch penjemputan mahasiswa sakit.',
+          actionLabel: 'Lihat Antrean Batch',
           onclick: "window.App.switchTab('batches')"
         },
         {
@@ -66,10 +66,10 @@ const ECourseUI = {
           category: 'Operasional',
           banner: 'ecourse-banner-sky',
           icon: 'navigation',
-          badge: m.hasActiveBatch ? 'Trip Berjalan' : 'Standby',
-          title: 'Peta Rute Asrama → Klinik',
-          subtitle: 'Active Pickup • Konfirmasi penjemputan & tiba di Klinik Pratama',
-          actionLabel: 'Lihat Trip Aktif',
+          badge: m.hasActiveBatch ? 'Sedang Bertugas' : 'Standby',
+          title: 'Rute Penjemputan ke Klinik',
+          subtitle: 'Konfirmasi penjemputan dan kedatangan di Klinik Pratama.',
+          actionLabel: 'Lihat Perjalanan Aktif',
           onclick: "window.App.switchTab('trip')"
         },
         {
@@ -79,7 +79,7 @@ const ECourseUI = {
           icon: 'truck',
           badge: `${m.fleetCount ?? 4} Armada`,
           title: 'Status Ketersediaan Armada',
-          subtitle: 'Koordinator Driver & Unit Shuttle • Cek status & jadwal jaga',
+          subtitle: 'Cek status ketersediaan unit shuttle dan koordinator armada.',
           actionLabel: 'Lihat Armada',
           onclick: "window.App.switchTab('batches')"
         },
@@ -90,8 +90,8 @@ const ECourseUI = {
           icon: 'history',
           badge: `${m.completedToday ?? 0} Selesai`,
           title: 'Riwayat Pengantaran & Pengembalian',
-          subtitle: 'Trip Log & Return Manager • Rekap penjemputan dan kepulangan ke asrama',
-          actionLabel: 'Buka Trip Log',
+          subtitle: 'Rekap perjalanan penjemputan dan kepulangan ke asrama.',
+          actionLabel: 'Buka Riwayat',
           onclick: "window.App.switchTab('history')"
         },
         {
@@ -101,7 +101,7 @@ const ECourseUI = {
           icon: 'phone-call',
           badge: 'Posko 24 Jam',
           title: 'Kontak Keasramaan & Klinik',
-          subtitle: 'Hotline Posko Klinik Pratama, Keasramaan & Peta Lokasi Kampus',
+          subtitle: 'Nomor darurat Klinik Pratama, Keasramaan, dan lokasi kampus.',
           actionLabel: 'Buka Kontak',
           onclick: 'window.App.openContactModal()'
         }
@@ -117,7 +117,7 @@ const ECourseUI = {
           icon: 'users',
           badge: `${m.queueCount ?? 0} Pasien`,
           title: 'Antrean Pasien Hari Ini',
-          subtitle: 'Patient Queue • Panggil pasien dengan chime & pantau status triase',
+          subtitle: 'Panggil pasien ke ruang periksa dan pantau status triase.',
           actionLabel: 'Buka Antrean',
           onclick: "window.App.switchTab('queue')"
         },
@@ -128,7 +128,7 @@ const ECourseUI = {
           icon: 'stethoscope',
           badge: `${m.inExamCount ?? 0} Diperiksa`,
           title: 'Input Diagnosa & Rekam Medis',
-          subtitle: 'Pemeriksaan Klinis • Catat hasil pemeriksaan, resep & status rawat',
+          subtitle: 'Catat hasil pemeriksaan, resep, dan status perawatan pasien.',
           actionLabel: 'Mulai Periksa',
           onclick: "window.App.switchTab('queue')"
         },
@@ -139,7 +139,7 @@ const ECourseUI = {
           icon: 'file-check',
           badge: `${m.lettersToday ?? 0} Terbit`,
           title: 'Penerbitan e-Surat Sakit Digital',
-          subtitle: 'Tanda Tangan Digital Dokter • Terhubung otomatis ke Dosen & Asrama',
+          subtitle: 'Terbitkan surat sakit digital terhubung ke Dosen dan Pembina Asrama.',
           actionLabel: 'Kelola e-Surat',
           onclick: "window.App.switchTab('letters')"
         },
@@ -148,10 +148,10 @@ const ECourseUI = {
           category: 'Farmasi & Arsip',
           banner: 'ecourse-banner-amber',
           icon: 'archive',
-          badge: 'Medical Vault',
+          badge: 'Arsip Medis',
           title: 'Manajemen Stok Obat & Arsip Medis',
-          subtitle: 'Rekap Kunjungan & Obat • Pencarian cepat riwayat klinis mahasiswa',
-          actionLabel: 'Buka Medical Vault',
+          subtitle: 'Pencarian cepat riwayat pemeriksaan dan catatan klinis mahasiswa.',
+          actionLabel: 'Buka Arsip Medis',
           onclick: "window.App.switchTab('history')"
         },
         {
@@ -161,7 +161,7 @@ const ECourseUI = {
           icon: 'phone-call',
           badge: 'Siaga Kampus',
           title: 'Koordinasi Driver & Asrama',
-          subtitle: 'Kontak Cepat Ambulans, Pembina Asrama & Lokasi Klinik Pratama',
+          subtitle: 'Kontak cepat ambulans, pembina asrama, dan lokasi Klinik Pratama.',
           actionLabel: 'Buka Kontak',
           onclick: 'window.App.openContactModal()'
         }
@@ -177,8 +177,8 @@ const ECourseUI = {
           icon: 'building-2',
           badge: `${m.sickCount ?? 0} Mahasiswa`,
           title: 'Monitoring Mahasiswa Sakit per Asrama',
-          subtitle: 'Dormitory Health Matrix • Pantau sebaran kondisi kesehatan tiap asrama',
-          actionLabel: 'Lihat Matriks',
+          subtitle: 'Pantau sebaran kondisi kesehatan mahasiswa di setiap asrama.',
+          actionLabel: 'Lihat Monitoring',
           onclick: "window.App.switchTab('students')"
         },
         {
@@ -188,7 +188,7 @@ const ECourseUI = {
           icon: 'check-square',
           badge: `${m.unverifiedCount ?? 0} Menunggu`,
           title: 'Validasi Izin Sakit Asrama',
-          subtitle: 'Verifikasi Pembina • Konfirmasi e-Surat izin istirahat mahasiswa asrama',
+          subtitle: 'Konfirmasi e-Surat izin istirahat sakit mahasiswa asrama.',
           actionLabel: 'Validasi Izin',
           onclick: "window.App.switchTab('verifications')"
         },
@@ -197,9 +197,9 @@ const ECourseUI = {
           category: 'Transportasi',
           banner: 'ecourse-banner-sky',
           icon: 'ambulance',
-          badge: 'Real-Time',
+          badge: 'Aktif',
           title: 'Status Penjemputan ke Klinik',
-          subtitle: 'Koordinasi Armada • Pantau jadwal penjemputan dari asrama ke poliklinik',
+          subtitle: 'Pantau jadwal penjemputan dari asrama ke poliklinik.',
           actionLabel: 'Pantau Status',
           onclick: "window.App.switchTab('students')"
         },
@@ -210,7 +210,7 @@ const ECourseUI = {
           icon: 'bell-ring',
           badge: `${m.notifCount ?? 0} Log`,
           title: 'Notifikasi Kepulangan Pasien',
-          subtitle: 'Update Klinik & Driver • Informasi mahasiswa kembali beristirahat di asrama',
+          subtitle: 'Informasi mahasiswa yang telah kembali beristirahat di asrama.',
           actionLabel: 'Lihat Notifikasi',
           onclick: 'window.Notifications.toggleDropdown()'
         },
@@ -221,7 +221,7 @@ const ECourseUI = {
           icon: 'phone-call',
           badge: '24 Jam',
           title: 'Kontak Klinik Pratama',
-          subtitle: 'Telepon, WhatsApp Darurat Klinik & Koordinator Transportasi IT Del',
+          subtitle: 'Telepon, WhatsApp darurat klinik, dan koordinator transportasi IT Del.',
           actionLabel: 'Hubungi Klinik',
           onclick: 'window.App.openContactModal()'
         }
@@ -236,8 +236,8 @@ const ECourseUI = {
         banner: 'ecourse-banner-mint',
         icon: 'clipboard-list',
         badge: `${m.absentTodayCount ?? 0} Hari Ini`,
-        title: 'Daftar Mahasiswa Izin Sakit (Terverifikasi e-Surat)',
-        subtitle: 'Presensi Perkuliahan • Sinkron otomatis dari Klinik Pratama IT Del',
+        title: 'Daftar Mahasiswa Izin Sakit',
+        subtitle: 'Data izin sakit perkuliahan terhubung otomatis dengan Klinik Pratama IT Del.',
         actionLabel: 'Buka Daftar Izin',
         onclick: "window.App.switchTab('absent')"
       },
@@ -246,9 +246,9 @@ const ECourseUI = {
         category: 'Verifikasi',
         banner: 'ecourse-banner-lavender',
         icon: 'shield-check',
-        badge: 'QR / Kode Unik',
+        badge: 'Kode Verifikasi',
         title: 'Verifikasi Keaslian e-Surat Sakit',
-        subtitle: 'Validasi Dokumen Digital • Cek tanda tangan digital dokter klinik',
+        subtitle: 'Periksa keabsahan dokumen dan tanda tangan digital dokter klinik.',
         actionLabel: 'Cek e-Surat',
         onclick: 'window.App.showPublicVerifyPrompt()'
       },
@@ -259,7 +259,7 @@ const ECourseUI = {
         icon: 'download',
         badge: 'SiAkad & CSV',
         title: 'Rekap Kehadiran Kesehatan Kelas',
-        subtitle: 'Sinkronisasi & Ekspor • Unduh rekap izin sakit mata kuliah (CSV)',
+        subtitle: 'Unduh rekap izin sakit mata kuliah dalam format CSV.',
         actionLabel: 'Ekspor Rekap',
         onclick: 'window.DosenView.exportAcademicData()'
       },
@@ -270,7 +270,7 @@ const ECourseUI = {
         icon: 'phone-call',
         badge: 'Klinik IT Del',
         title: 'Kontak Klinik Pratama',
-        subtitle: 'Konfirmasi Medis & Lokasi • Hubungi Klinik Pratama Yayasan Del',
+        subtitle: 'Konfirmasi medis dan lokasi Klinik Pratama Yayasan Del.',
         actionLabel: 'Buka Kontak',
         onclick: 'window.App.openContactModal()'
       }
@@ -301,26 +301,30 @@ const ECourseUI = {
     });
     const escapedQuery = String(this.searchQuery || '').replace(/"/g, '&quot;');
 
+    const overviewTitle = role === Config.ROLES.MAHASISWA
+      ? 'Layanan Kesehatan Mahasiswa'
+      : 'Layanan Kesehatan DEL-MediCare';
+
     return `
       <section class="ecourse-surface p-5 sm:p-6 space-y-5" id="ecourse-overview-section">
         <div class="pb-1">
-          <h2 class="text-lg sm:text-xl font-bold text-[#1E293B] tracking-tight">Layanan &amp; Ringkasan Aktivitas</h2>
-          <p class="text-xs text-[#64748B] mt-0.5">Portal Akademik Kesehatan DEL-MediCare &bull; Peran aktif: <span class="font-semibold text-[#35539E]">${roleLabel}</span></p>
+          <h2 class="text-lg sm:text-xl font-bold text-[#1E293B] tracking-tight">${overviewTitle}</h2>
+          <p class="text-xs text-[#64748B] mt-0.5">DEL-MediCare &bull; Peran: <span class="font-semibold text-[#35539E]">${roleLabel}</span></p>
         </div>
 
-        <!-- eCourse-Style Search & Filter Toolbar -->
+        <!-- Toolbar Pencarian & Filter -->
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           <div class="relative shrink-0">
             <select id="ecourse-filter-select" onchange="window.ECourseUI.setCategory(this.value)"
                     class="w-full sm:w-40 h-9 pl-3 pr-8 text-xs font-medium text-[#1E293B] bg-white border border-[#CBD5E1] rounded-md focus:outline-none focus:border-[#35539E] focus:ring-2 focus:ring-[#35539E]/15 transition cursor-pointer">
-              ${categories.map(c => `<option value="${c}" ${c === cat ? 'selected' : ''}>${c === 'ALL' ? 'All' : c}</option>`).join('')}
+              ${categories.map(c => `<option value="${c}" ${c === cat ? 'selected' : ''}>${c === 'ALL' ? 'Semua' : c}</option>`).join('')}
             </select>
           </div>
 
           <div class="relative flex-1">
             <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             <input type="text" id="ecourse-search-input" value="${escapedQuery}" oninput="window.ECourseUI.setSearch(this.value)"
-                   placeholder="Search modul layanan, riwayat, e-surat, atau kontak..."
+                   placeholder="Cari layanan, riwayat pemeriksaan, atau e-Surat..."
                    class="w-full h-9 pl-8 pr-3 text-xs text-[#1E293B] placeholder-slate-400 bg-white border border-[#CBD5E1] rounded-md focus:outline-none focus:border-[#35539E] focus:ring-2 focus:ring-[#35539E]/15 transition">
           </div>
         </div>
@@ -345,13 +349,10 @@ const ECourseUI = {
     return cards.map(card => `
       <article onclick="${card.onclick}" class="group cursor-pointer rounded-lg border border-[#E2E8F0] bg-white overflow-hidden shadow-2xs hover:shadow-md hover:border-[#BDD0EF] transition flex flex-col">
         <!-- Geometric Pastel Banner Header (h-28) -->
-        <div class="ecourse-card-banner ${card.banner} h-28 p-3.5 flex items-start justify-between">
+        <div class="ecourse-card-banner ${card.banner} h-28 p-3.5 flex items-start justify-start">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/90 backdrop-blur-xs text-[#1E293B] text-[11px] font-semibold shadow-2xs">
             <i data-lucide="${card.icon}" class="w-3.5 h-3.5 text-[#35539E]"></i>
             <span>${card.badge}</span>
-          </span>
-          <span class="px-2 py-0.5 rounded bg-slate-900/20 text-white text-[10px] font-medium backdrop-blur-xs">
-            ${card.category}
           </span>
         </div>
 
@@ -366,12 +367,10 @@ const ECourseUI = {
             </p>
           </div>
 
-          <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span class="font-medium text-[#35539E] group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1">
-              <span>${card.actionLabel}</span>
-              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-start text-xs">
+            <span class="font-semibold text-[#35539E] group-hover:underline">
+              ${card.actionLabel}
             </span>
-            <i data-lucide="more-vertical" class="w-4 h-4 text-slate-400 group-hover:text-[#35539E] transition"></i>
           </div>
         </div>
       </article>
@@ -469,7 +468,7 @@ const ECourseUI = {
               <div>
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold uppercase tracking-wide">Armada Medis</span>
                 <h4 class="text-sm font-bold text-[#1E293B] mt-1.5">Koordinator Driver Ambulans</h4>
-                <p class="text-xs text-[#64748B] mt-0.5">Pak Hendra Putra &bull; Penjemputan Asrama ↔ Klinik</p>
+                <p class="text-xs text-[#64748B] mt-0.5">Pak Hendra Putra | Penjemputan Asrama dan Klinik</p>
               </div>
               <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
                 <i data-lucide="ambulance" class="w-4 h-4"></i>
@@ -524,7 +523,7 @@ const ECourseUI = {
           </div>
 
           <!-- Jam Operasional -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs">
             <div class="p-2.5 rounded-md bg-[#F4F6F9] border border-[#E2E8F0]">
               <div class="text-[10px] font-semibold uppercase tracking-wide text-[#64748B]">Poliklinik Umum</div>
               <div class="font-semibold text-[#1E293B] mt-0.5">Senin &ndash; Sabtu, 08.00 &ndash; 17.00 WIB</div>
@@ -532,10 +531,6 @@ const ECourseUI = {
             <div class="p-2.5 rounded-md bg-[#F4F6F9] border border-[#E2E8F0]">
               <div class="text-[10px] font-semibold uppercase tracking-wide text-[#64748B]">UGD &amp; Piket Perawat</div>
               <div class="font-semibold text-[#1E293B] mt-0.5">Siaga 24 Jam (Setiap Hari)</div>
-            </div>
-            <div class="p-2.5 rounded-md bg-[#F4F6F9] border border-[#E2E8F0]">
-              <div class="text-[10px] font-semibold uppercase tracking-wide text-[#64748B]">Situs Resmi Kampus</div>
-              <a href="https://www.del.ac.id" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#35539E] hover:underline mt-0.5 inline-block">www.del.ac.id</a>
             </div>
           </div>
         </div>

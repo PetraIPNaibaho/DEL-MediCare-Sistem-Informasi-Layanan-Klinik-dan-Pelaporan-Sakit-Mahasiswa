@@ -70,25 +70,22 @@ const DosenView = {
         <!-- Header & Compact Academic Attendance KPIs -->
         <div class="bg-white rounded-lg border border-[#E2E8F0] p-5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#EEF2FB] text-[#35539E] border border-[#DCE5F7] text-[11px] font-semibold">
-              <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> Academic Attendance &amp; e-Surat Portal &bull; IT Del
-            </span>
-            <h2 class="text-xl font-bold text-[#1E293B] mt-1 tracking-tight">
-              Selamat Datang, ${user.name || 'Dr. Ir. Sudirman, M.T.'}
+            <h2 class="text-xl font-bold text-[#1E293B] tracking-tight">
+              Presensi &amp; Verifikasi Izin Sakit
             </h2>
             <p class="text-xs text-[#64748B] mt-0.5">
-              Presensi izin sakit mahasiswa tersinkronisasi otomatis dengan e-Surat resmi Klinik Pratama Yayasan Del.
+              Selamat Datang, ${user.name || 'Dr. Ir. Sudirman, M.T.'} &mdash; Data izin sakit mahasiswa terhubung langsung dengan e-Surat resmi Klinik Pratama Yayasan Del.
             </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5 shrink-0">
             <div class="px-3.5 py-2 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0]">
               <div class="text-[10px] font-semibold uppercase text-[#64748B]">Izin Hari Ini</div>
-              <div class="text-base font-bold font-mono text-[#35539E]">${stats.mahasiswa_izin || absentToday.length || 0} Mhs</div>
+              <div class="text-base font-bold font-mono text-[#35539E]">${stats.mahasiswa_izin || absentToday.length || 0} Mahasiswa</div>
             </div>
             <div class="px-3.5 py-2 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0]">
-              <div class="text-[10px] font-semibold uppercase text-[#64748B]">e-Surat Sah</div>
-              <div class="text-base font-bold font-mono text-emerald-700">${stats.surat_diterima_hari_ini || 0}</div>
+              <div class="text-[10px] font-semibold uppercase text-[#64748B]">e-Surat Terverifikasi</div>
+              <div class="text-base font-bold font-mono text-emerald-700">${stats.surat_diterima_hari_ini || 0} Surat</div>
             </div>
             <button type="button" onclick="window.DosenView.syncAcademicAttendance()" class="px-3.5 h-10 bg-white hover:bg-[#EEF2FB] text-[#35539E] font-semibold text-xs rounded-md border border-[#CBD5E1] transition flex items-center gap-1.5">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
@@ -108,11 +105,11 @@ const DosenView = {
           <section class="lg:col-span-8 bg-white rounded-lg border border-[#E2E8F0] shadow-2xs overflow-hidden">
             <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F4F6F9]/60">
               <div>
-                <h3 class="text-sm font-bold text-[#1E293B]">Mahasiswa Izin Sakit Hari Ini (Terverifikasi e-Surat)</h3>
-                <p class="text-[11px] text-[#64748B]">Klik baris atau tombol Inspeksi untuk membuka dokumen e-Surat resmi dokter</p>
+                <h3 class="text-sm font-bold text-[#1E293B]">Mahasiswa Izin Sakit Hari Ini</h3>
+                <p class="text-[11px] text-[#64748B]">Pilih baris mahasiswa untuk melihat dokumen e-Surat resmi dokter.</p>
               </div>
               <button type="button" onclick="window.App.switchTab('absent')" class="text-xs font-semibold text-[#35539E] hover:underline shrink-0">
-                Arsip Lengkap &rarr;
+                Arsip Lengkap
               </button>
             </div>
 
@@ -122,8 +119,8 @@ const DosenView = {
                   <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
                     <i data-lucide="check-circle-2" class="w-5 h-5"></i>
                   </div>
-                  <p class="text-sm font-semibold text-[#1E293B]">Presensi Lengkap — Tidak Ada Mahasiswa Izin Sakit Hari Ini</p>
-                  <p class="text-xs text-[#64748B]">Seluruh mahasiswa yang terdaftar pada mata kuliah Anda aktif mengikuti perkuliahan.</p>
+                  <p class="text-sm font-semibold text-[#1E293B]">Tidak ada mahasiswa yang izin sakit hari ini.</p>
+                  <p class="text-xs text-[#64748B]">Seluruh mahasiswa aktif mengikuti perkuliahan.</p>
                 </div>
               ` : `
                 <table class="w-full text-left border-collapse text-xs">
@@ -171,9 +168,9 @@ const DosenView = {
             <div class="px-5 py-4 border-b border-[#E2E8F0] bg-[#F4F6F9]/60">
               <h3 class="text-sm font-bold text-[#1E293B] flex items-center gap-1.5">
                 <i data-lucide="shield-check" class="w-4 h-4 text-[#35539E]"></i>
-                <span>Cek Keaslian e-Surat Instan</span>
+                <span>Verifikasi Keaslian e-Surat</span>
               </h3>
-              <p class="text-[11px] text-[#64748B] mt-0.5">Masukkan nomor e-Surat atau NIM mahasiswa untuk memverifikasi keabsahan</p>
+              <p class="text-[11px] text-[#64748B] mt-0.5">Masukkan nomor e-Surat atau NIM mahasiswa untuk memeriksa keabsahan dokumen.</p>
             </div>
 
             <form onsubmit="window.DosenView.checkInstantLetter(event)" class="p-4 space-y-3">
@@ -189,7 +186,7 @@ const DosenView = {
               <div id="dosen-verify-result" class="hidden"></div>
               <div class="pt-2 border-t border-slate-100 text-center">
                 <button type="button" onclick="window.App.switchTab('verify')" class="text-xs font-medium text-[#35539E] hover:underline">
-                  Buka Halaman Cek e-Surat Lengkap &rarr;
+                  Buka Halaman Cek e-Surat
                 </button>
               </div>
             </form>
@@ -263,8 +260,8 @@ const DosenView = {
         
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-black text-slate-900">Course-Linked Absence Table</h2>
-            <p class="text-xs text-slate-500">Tabel ketidakhadiran perkuliahan yang terintegrasi langsung dengan jadwal mengajar</p>
+            <h2 class="text-2xl font-black text-slate-900">Daftar Izin Sakit Mahasiswa</h2>
+            <p class="text-xs text-slate-500">Daftar ketidakhadiran perkuliahan yang terhubung langsung dengan jadwal mengajar.</p>
           </div>
           
           <div class="flex items-center gap-2">
@@ -311,7 +308,7 @@ const DosenView = {
                     <td class="py-3.5 px-4 font-bold text-slate-800 font-mono">${r.mulai_izin} s.d ${r.selesai_izin}</td>
                     <td class="py-3.5 px-4">
                       <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                        <i data-lucide="check-circle" class="w-3 h-3 text-emerald-600"></i> Verified
+                        <i data-lucide="check-circle" class="w-3 h-3 text-emerald-600"></i> Terverifikasi
                       </span>
                     </td>
                     <td class="py-3.5 px-4 text-right">

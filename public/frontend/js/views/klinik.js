@@ -69,7 +69,7 @@ const KlinikView = {
       container.innerHTML = `
         <div class="bg-rose-50 border border-rose-200 rounded-3xl p-6 text-center max-w-lg mx-auto">
           <i data-lucide="alert-circle" class="w-10 h-10 text-rose-500 mx-auto mb-2"></i>
-          <h3 class="text-sm font-bold text-rose-800">Gagal Memuat Data Command Center Klinik</h3>
+          <h3 class="text-sm font-bold text-rose-800">Gagal Memuat Data Layanan Klinik</h3>
           <p class="text-xs text-rose-600 mt-1 mb-4">${err.message}</p>
           <button onclick="window.KlinikView.render(document.getElementById('app-view'), '${tab}')" class="px-5 py-2.5 bg-rose-600 text-white rounded-xl text-xs font-semibold hover:bg-rose-700 transition">Coba Lagi</button>
         </div>
@@ -92,18 +92,18 @@ const KlinikView = {
     if (text.includes('pingsan') || text.includes('sesak') || text.includes('kejang') || text.includes('pendarahan') || text.includes('tinggi') || text.includes('darurat')) {
       return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800 border border-rose-300 flex items-center gap-1 shadow-2xs">
         <span class="w-1.5 h-1.5 rounded-full bg-rose-600 animate-ping"></span>
-        Triage 1: Gawat Darurat
+        Triase 1: Gawat Darurat
       </span>`;
     }
     if (text.includes('mual') || text.includes('muntah') || text.includes('diare') || text.includes('migrain') || text.includes('demam') || text.includes('maag')) {
       return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 flex items-center gap-1">
         <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
-        Triage 2: Observasi
+        Triase 2: Observasi
       </span>`;
     }
     return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-300 flex items-center gap-1">
       <span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
-      Triage 3: Ringan
+      Triase 3: Ringan
     </span>`;
   },
 
@@ -130,15 +130,12 @@ const KlinikView = {
         <div class="bg-white rounded-lg border border-[#E2E8F0] p-5 shadow-2xs space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#EEF2FB] text-[#35539E] border border-[#DCE5F7] text-[11px] font-semibold">
-                <i data-lucide="stethoscope" class="w-3.5 h-3.5"></i> Clinical Triage &amp; Poliklinik IT Del
-              </span>
-              <h2 class="text-xl font-bold text-[#1E293B] mt-1 tracking-tight">${doctor.name || 'dr. Maria Sihotang'}</h2>
-              <p class="text-xs text-[#64748B]">Kelola triase antrean pasien, panggil masuk ruang periksa dengan chime, dan terbitkan e-Surat Sakit digital.</p>
+              <h2 class="text-xl font-bold text-[#1E293B] tracking-tight">Poliklinik &amp; Triase Pasien</h2>
+              <p class="text-xs text-[#64748B] mt-0.5">${doctor.name || 'dr. Maria Sihotang'} &mdash; Kelola antrean pasien, pemanggilan ruang periksa, dan penerbitan e-Surat Sakit digital.</p>
             </div>
             <button type="button" onclick="window.App.switchTab('queue')" class="px-4 h-9 bg-[#35539E] hover:bg-[#2B468B] text-white text-xs font-semibold rounded-md transition flex items-center gap-1.5 self-start sm:self-auto">
               <i data-lucide="columns-3" class="w-3.5 h-3.5"></i>
-              <span>Buka Kanban Antrean</span>
+              <span>Buka Antrean</span>
             </button>
           </div>
 
@@ -175,17 +172,16 @@ const KlinikView = {
           </div>
         </div>
 
-        <!-- CLINICAL TRIAGE & QUEUE SPLIT LAYOUT -->
+        <!-- TATA LETAK ANTREAN & PENERBITAN e-SURAT -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-          <!-- LEFT / MAIN PANEL (8 Cols): Live Patient Queue -->
+          <!-- LEFT / MAIN PANEL (8 Cols): Antrean Pasien Aktif -->
           <section class="lg:col-span-8 bg-white rounded-lg border border-[#E2E8F0] shadow-2xs overflow-hidden">
             <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F4F6F9]/60">
               <div>
-                <h3 class="text-sm font-bold text-[#1E293B]">Live Patient Queue &amp; Triage</h3>
-                <p class="text-[11px] text-[#64748B]">Panggil pasien masuk ruang dokter atau buka panel diagnosa &amp; resep</p>
+                <h3 class="text-sm font-bold text-[#1E293B]">Antrean Pasien Aktif (${queue.length})</h3>
+                <p class="text-[11px] text-[#64748B]">Panggil pasien ke ruang periksa atau catat diagnosa dan resep.</p>
               </div>
-              <span class="px-2.5 py-0.5 rounded bg-[#EEF2FB] text-[#35539E] text-xs font-semibold">${queue.length} Aktif</span>
             </div>
 
             <div class="p-5 space-y-3">
@@ -194,8 +190,8 @@ const KlinikView = {
                   <div class="w-11 h-11 rounded-lg bg-[#EEF2FB] text-[#35539E] flex items-center justify-center mx-auto">
                     <i data-lucide="user-check" class="w-5 h-5"></i>
                   </div>
-                  <p class="text-sm font-semibold text-[#1E293B]">Ruang Tunggu Pasien Kosong</p>
-                  <p class="text-xs text-[#64748B]">Pasien baru akan otomatis tampil saat mendaftar antrean atau tiba bersama armada.</p>
+                  <p class="text-sm font-semibold text-[#1E293B]">Ruang tunggu kosong.</p>
+                  <p class="text-xs text-[#64748B]">Pasien baru akan muncul otomatis saat mendaftar atau tiba bersama armada.</p>
                 </div>
               ` : queue.map(p => {
                 const isInExam = (p.status || '').toUpperCase() === 'IN_EXAMINATION';
@@ -213,7 +209,7 @@ const KlinikView = {
                           <span class="text-xs font-mono text-[#64748B]">(${pNim})</span>
                           ${this.getTriageBadge(pKeluhan)}
                         </div>
-                        <p class="text-xs text-[#64748B]">Keluhan: <span class="text-[#1E293B] italic">"${pKeluhan}"</span> &bull; Asal: ${p.lokasi || 'Klinik'}</p>
+                        <p class="text-xs text-[#64748B]">Keluhan: <span class="text-[#1E293B] italic">"${pKeluhan}"</span> | Asal: ${p.lokasi || 'Klinik'}</p>
                       </div>
                     </div>
 
@@ -236,23 +232,23 @@ const KlinikView = {
             </div>
           </section>
 
-          <!-- RIGHT PANEL (4 Cols): Quick e-Surat Issuance -->
+          <!-- RIGHT PANEL (4 Cols): Penerbitan e-Surat Sakit -->
           <aside class="lg:col-span-4 bg-white rounded-lg border border-[#E2E8F0] shadow-2xs overflow-hidden">
             <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F4F6F9]/60">
               <div>
-                <h3 class="text-sm font-bold text-[#1E293B]">Quick e-Surat Issuance</h3>
-                <p class="text-[11px] text-[#64748B]">Penerbitan cepat &amp; arsip surat terbaru</p>
+                <h3 class="text-sm font-bold text-[#1E293B]">Penerbitan e-Surat Sakit</h3>
+                <p class="text-[11px] text-[#64748B]">Penerbitan cepat dan arsip surat terbaru.</p>
               </div>
-              <button type="button" onclick="window.App.switchTab('letters')" class="text-xs font-semibold text-[#35539E] hover:underline">Arsip &rarr;</button>
+              <button type="button" onclick="window.App.switchTab('letters')" class="text-xs font-semibold text-[#35539E] hover:underline shrink-0">Arsip Surat</button>
             </div>
 
             <div class="p-4 space-y-4">
-              <!-- Ready to Issue -->
+              <!-- Siap Diterbitkan -->
               <div class="space-y-2">
-                <span class="text-[11px] font-semibold uppercase tracking-wide text-[#64748B] block">Siap Terbitkan e-Surat (${inExamList.length})</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-[#64748B] block">Siap Diterbitkan (${inExamList.length})</span>
                 ${inExamList.length === 0 ? `
                   <div class="p-3.5 rounded-md bg-[#F4F6F9] border border-[#E2E8F0] text-xs text-[#64748B]">
-                    Panggil pasien dari antrean di sebelah kiri untuk mulai menerbitkan e-Surat Sakit digital.
+                    Panggil pasien dari daftar antrean untuk mulai menerbitkan e-Surat Sakit digital.
                   </div>
                 ` : inExamList.map(p => {
                   const pNama = p.nama || p.student?.name || 'Mahasiswa';
@@ -274,9 +270,9 @@ const KlinikView = {
 
               <!-- Recent Issued Letters -->
               <div class="pt-3 border-t border-slate-100 space-y-2">
-                <span class="text-[11px] font-semibold uppercase tracking-wide text-[#64748B] block">e-Surat Terbaru Diterbitkan</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-[#64748B] block">Terbaru Diterbitkan</span>
                 ${recentLetters.length === 0 ? `
-                  <p class="text-xs text-[#64748B] py-2">Belum ada e-Surat diterbitkan hari ini.</p>
+                  <p class="text-xs text-[#64748B] py-2">Belum ada e-Surat yang diterbitkan hari ini.</p>
                 ` : recentLetters.map(l => `
                   <div onclick="window.MahasiswaView && window.MahasiswaView.displayLetterModal(${JSON.stringify(l).replace(/"/g, '&quot;')})" class="p-3 rounded-md border border-[#E2E8F0] hover:border-[#BDD0EF] bg-white hover:bg-[#F4F6F9] cursor-pointer transition">
                     <div class="flex items-center justify-between gap-2">
@@ -326,14 +322,14 @@ const KlinikView = {
         
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-black text-slate-900">Queue Management & Triage</h2>
-            <p class="text-xs text-slate-500">Alur pasien real-time dengan sinyal panggilan dan visualisasi kanban klinis</p>
+            <h2 class="text-2xl font-black text-slate-900">Manajemen Antrean &amp; Triase Pasien</h2>
+            <p class="text-xs text-slate-500">Alur antrean pasien secara langsung berdasarkan tahapan pemeriksaan</p>
           </div>
           
           <div class="flex items-center gap-2">
             <button onclick="window.KlinikView.render(document.getElementById('app-view'), 'queue')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              <span>Refresh Queue</span>
+              <span>Segarkan Antrean</span>
             </button>
           </div>
         </div>
@@ -422,7 +418,7 @@ const KlinikView = {
 
         <div>
           <h5 class="font-extrabold text-slate-900 text-xs">${pNama}</h5>
-          <span class="text-[10px] text-slate-500 font-mono">${pNim} &bull; Asrama ${p.lokasi}</span>
+          <span class="text-[10px] text-slate-500 font-mono">${pNim} | ${p.lokasi}</span>
           <p class="text-[11px] text-slate-700 italic mt-1 bg-slate-50 p-2 rounded-xl">"${pKeluhan}"</p>
         </div>
 
@@ -466,7 +462,7 @@ const KlinikView = {
             <i data-lucide="clipboard-pen" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="text-base font-extrabold text-slate-900">Rapid e-Surat Publisher (EHR)</h3>
+            <h3 class="text-base font-extrabold text-slate-900">Penerbitan e-Surat Sakit &amp; Rekam Medis</h3>
             <p class="text-xs text-slate-600">Pasien: <strong class="text-slate-900">${nama} (${nim})</strong></p>
           </div>
         </div>
@@ -563,7 +559,7 @@ const KlinikView = {
             <div class="p-3 bg-white rounded-xl border border-teal-200/80 flex items-center justify-between text-xs">
               <div class="flex items-center gap-2">
                 <div class="doctor-stamp">
-                  DIGITAL SIGNED &bull; IT DEL
+                  TERVERIFIKASI DIGITAL | IT DEL
                 </div>
                 <div class="text-[11px] text-slate-600">
                   Tanda Tangan Digital: <strong class="text-slate-900">${Auth.getUser()?.name || 'dr. Maria Sihotang'}</strong>
@@ -665,8 +661,8 @@ const KlinikView = {
         
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-black text-slate-900">Medical History Vault</h2>
-            <p class="text-xs text-slate-500">Log rekam medis terverifikasi dengan fitur filter cepat dan ekspor dokumen</p>
+            <h2 class="text-2xl font-black text-slate-900">Arsip Rekam Medis</h2>
+            <p class="text-xs text-slate-500">Riwayat pemeriksaan terverifikasi dengan pencarian cepat dan cetak dokumen</p>
           </div>
           
           <div class="flex items-center gap-2">
@@ -678,7 +674,7 @@ const KlinikView = {
             </div>
             <button onclick="window.print()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
               <i data-lucide="printer" class="w-4 h-4"></i>
-              <span>Cetak Vault</span>
+              <span>Cetak Arsip</span>
             </button>
           </div>
         </div>

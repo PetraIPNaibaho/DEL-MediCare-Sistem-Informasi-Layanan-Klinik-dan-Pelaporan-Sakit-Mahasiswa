@@ -56,7 +56,7 @@ const DriverView = {
       { id: 'dashboard', label: 'Dashboard', icon: 'layout-grid' },
       { id: 'batches', label: 'Antrean Batch', icon: 'layers' },
       { id: 'return', label: 'Pengembalian', icon: 'rotate-ccw' },
-      { id: 'history', label: 'Riwayat Trip', icon: 'history' }
+      { id: 'history', label: 'Riwayat Perjalanan', icon: 'history' }
     ];
   },
 
@@ -127,33 +127,30 @@ const DriverView = {
         <!-- Header & Compact KPI Strip -->
         <div class="bg-white rounded-lg border border-[#E2E8F0] p-5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#EEF2FB] text-[#35539E] border border-[#DCE5F7] text-[11px] font-semibold">
-              <i data-lucide="truck" class="w-3.5 h-3.5"></i> Dispatch &amp; Operasional Armada IT Del
-            </span>
-            <h2 class="text-xl font-bold text-[#1E293B] mt-1.5 tracking-tight">
-              ${activeBatch ? `Rute Aktif: ${activeBatch.label}` : 'Pusat Dispatch Transportasi Medis'}
+            <h2 class="text-xl font-bold text-[#1E293B] tracking-tight">
+              ${activeBatch ? `Rute Aktif: ${activeBatch.label}` : 'Operasional Armada Medis'}
             </h2>
             <p class="text-xs text-[#64748B] mt-0.5">
-              Pantau batch penjemputan aktif, konfirmasi penumpang naik, tiba di klinik, serta antrean kepulangan ke asrama.
+              Pantau penjemputan aktif, konfirmasi kedatangan di klinik, dan antrean kepulangan ke asrama.
             </p>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
             <div class="px-3.5 py-2.5 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0]">
               <div class="text-[10px] font-semibold uppercase text-[#64748B]">Batch Aktif</div>
-              <div class="text-base font-bold font-mono text-[#35539E] mt-0.5">${stats.batch_aktif ? stats.batch_aktif_label : 'STANDBY'}</div>
+              <div class="text-base font-bold font-mono text-[#35539E] mt-0.5">${stats.batch_aktif ? stats.batch_aktif_label : 'Standby'}</div>
             </div>
             <div class="px-3.5 py-2.5 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0]">
               <div class="text-[10px] font-semibold uppercase text-[#64748B]">Terjemput</div>
-              <div class="text-base font-bold font-mono text-[#1E293B] mt-0.5">${pickedCount}/${activeMembers.length || 5}</div>
+              <div class="text-base font-bold font-mono text-[#1E293B] mt-0.5">${pickedCount} / ${activeMembers.length || 5}</div>
             </div>
             <div class="px-3.5 py-2.5 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0] cursor-pointer hover:border-[#35539E]" onclick="window.App.switchTab('return')">
               <div class="text-[10px] font-semibold uppercase text-[#64748B]">Siap Pulang</div>
-              <div class="text-base font-bold font-mono text-amber-600 mt-0.5">${returnStudents.length} Mhs</div>
+              <div class="text-base font-bold font-mono text-amber-600 mt-0.5">${returnStudents.length} Mahasiswa</div>
             </div>
             <div class="px-3.5 py-2.5 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0]">
               <div class="text-[10px] font-semibold uppercase text-[#64748B]">Selesai Hari Ini</div>
-              <div class="text-base font-bold font-mono text-emerald-700 mt-0.5">${stats.trip_hari_ini || 0} Trip</div>
+              <div class="text-base font-bold font-mono text-emerald-700 mt-0.5">${stats.trip_hari_ini || 0} Perjalanan</div>
             </div>
           </div>
         </div>
@@ -161,15 +158,15 @@ const DriverView = {
         <!-- 2-COLUMN DISPATCH & FLEET OPERATIONS LAYOUT -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-          <!-- LEFT COLUMN (7 Cols): Active Batch Queue & Live Route Status -->
+          <!-- LEFT COLUMN (7 Cols): Antrean Penjemputan Aktif -->
           <section class="lg:col-span-7 bg-white rounded-lg border border-[#E2E8F0] shadow-2xs overflow-hidden">
             <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between gap-2 bg-[#F4F6F9]/60">
               <div>
-                <h3 class="text-sm font-bold text-[#1E293B]">Active Batch Queue &amp; Live Route Status</h3>
-                <p class="text-[11px] text-[#64748B]">Mulai perjalanan, tandai mahasiswa naik, dan konfirmasi tiba di Klinik Pratama</p>
+                <h3 class="text-sm font-bold text-[#1E293B]">Antrean Penjemputan Aktif</h3>
+                <p class="text-[11px] text-[#64748B]">Mulai penjemputan, konfirmasi mahasiswa naik, dan catat kedatangan di Klinik Pratama.</p>
               </div>
               <button type="button" onclick="window.App.switchTab('batches')" class="text-xs font-semibold text-[#35539E] hover:underline shrink-0">
-                Semua Batch &rarr;
+                Lihat Semua Batch
               </button>
             </div>
 
@@ -188,7 +185,7 @@ const DriverView = {
                     ${batchStatus === 'DRIVER_ACCEPTED' || batchStatus === 'ASSIGNED' ? `
                       <button type="button" onclick="window.DriverView.startBatch(${activeBatch.id})" class="px-4 h-9 bg-[#35539E] hover:bg-[#2B468B] text-white text-xs font-semibold rounded-md transition flex items-center gap-1.5">
                         <i data-lucide="play" class="w-3.5 h-3.5"></i>
-                        <span>Mulai Trip</span>
+                        <span>Mulai Penjemputan</span>
                       </button>
                     ` : ''}
                     <button type="button" onclick="window.DriverView.arriveClinic(${activeBatch.id})" class="px-4 h-9 ${allPicked ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300'} text-xs font-semibold rounded-md transition flex items-center gap-1.5">
@@ -266,8 +263,8 @@ const DriverView = {
                   <div class="w-11 h-11 rounded-lg bg-[#EEF2FB] text-[#35539E] flex items-center justify-center mx-auto">
                     <i data-lucide="check-circle-2" class="w-5 h-5"></i>
                   </div>
-                  <p class="text-sm font-semibold text-[#1E293B]">Tidak Ada Batch Aktif — Armada Standby</p>
-                  <p class="text-xs text-[#64748B] max-w-sm mx-auto">Antrean penjemputan akan muncul otomatis di sini saat mahasiswa mengajukan penjemputan dari asrama.</p>
+                  <p class="text-sm font-semibold text-[#1E293B]">Tidak ada batch penjemputan aktif. Armada dalam status siaga.</p>
+                  <p class="text-xs text-[#64748B] max-w-sm mx-auto">Permintaan penjemputan akan muncul otomatis saat mahasiswa mengajukan penjemputan dari asrama.</p>
                 </div>
               `}
             </div>
@@ -280,7 +277,7 @@ const DriverView = {
             <section class="bg-white rounded-lg border border-[#E2E8F0] shadow-2xs overflow-hidden">
               <div class="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F4F6F9]/60">
                 <h3 class="text-sm font-bold text-[#1E293B]">Antrean Kepulangan ke Asrama</h3>
-                <button type="button" onclick="window.App.switchTab('return')" class="text-xs font-semibold text-[#35539E] hover:underline">Detail &rarr;</button>
+                <button type="button" onclick="window.App.switchTab('return')" class="text-xs font-semibold text-[#35539E] hover:underline">Lihat Detail</button>
               </div>
               <div class="p-4 space-y-3">
                 ${returnStudents.length === 0 ? `
@@ -299,7 +296,7 @@ const DriverView = {
                   </div>
                   ${returnBatch ? `
                     <button type="button" onclick="window.App.switchTab('return')" class="w-full h-9 bg-[#35539E] hover:bg-[#2B468B] text-white text-xs font-semibold rounded-md transition">
-                      Kelola Pengantaran Pulang (${returnStudents.length} Mhs)
+                      Kelola Pengantaran Pulang (${returnStudents.length} Mahasiswa)
                     </button>
                   ` : ''}
                 `}
@@ -318,8 +315,8 @@ const DriverView = {
                   return `
                     <div class="p-3 rounded-md border border-[#E2E8F0] bg-white flex items-center justify-between gap-2">
                       <div class="min-w-0">
-                        <div class="text-xs font-bold text-[#1E293B] truncate">${item.unit || 'Shuttle Medis'} &bull; ${item.name}</div>
-                        <div class="text-[11px] text-[#64748B] font-mono">${item.identifier || '-'} &bull; ${item.phone || '-'}</div>
+                        <div class="text-xs font-bold text-[#1E293B] truncate">${item.unit || 'Shuttle Medis'} &mdash; ${item.name}</div>
+                        <div class="text-[11px] text-[#64748B] font-mono">${item.identifier || '-'} | ${item.phone || '-'}</div>
                       </div>
                       <span class="px-2 py-0.5 rounded text-[10px] font-semibold shrink-0 ${isBusy ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
                         ${isBusy ? 'Bertugas' : 'Standby'}
@@ -479,7 +476,7 @@ const DriverView = {
                   ` : isMine ? `
                     <button type="button" onclick="window.App.switchTab('trip')" class="w-full h-11 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-2">
                       <i data-lucide="navigation" class="w-4 h-4"></i>
-                      <span>Buka Panel Active Pickup</span>
+                      <span>Buka Panel Penjemputan Aktif</span>
                     </button>
                   ` : ''}
                 </div>
@@ -493,7 +490,7 @@ const DriverView = {
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-bold text-[#1E293B]">Cari Koordinator Driver &amp; Armada</h3>
-              <p class="text-xs text-[#64748B]">Pantau ketersediaan driver dan unit shuttle medis kampus secara real-time</p>
+              <p class="text-xs text-[#64748B]">Pantau ketersediaan driver dan unit shuttle medis kampus secara langsung</p>
             </div>
             <div class="flex items-center gap-1.5" id="fleet-status-filters">
               ${['ALL', 'STANDBY', 'ON_TRIP'].map(st => {
@@ -542,8 +539,8 @@ const DriverView = {
           <div class="w-14 h-14 bg-emerald-50 border border-emerald-200 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto">
             <i data-lucide="navigation-off" class="w-7 h-7"></i>
           </div>
-          <h3 class="text-base font-bold text-slate-900">Tidak Ada Trip Aktif</h3>
-          <p class="text-xs text-slate-500">Silakan ambil batch penjemputan terlebih dahulu dari menu Batch Queue.</p>
+          <h3 class="text-base font-bold text-slate-900">Tidak Ada Penjemputan Aktif</h3>
+          <p class="text-xs text-slate-500">Silakan ambil batch penjemputan terlebih dahulu dari menu Antrean Batch.</p>
           <button type="button" onclick="window.App.switchTab('batches')" class="px-5 h-10 bg-emerald-600 text-white font-bold text-xs rounded-xl hover:bg-emerald-700 shadow-xs transition">Buka Antrean Batch</button>
         </div>
       `;
@@ -563,7 +560,7 @@ const DriverView = {
         ${allActive.length > 1 ? `
           <div class="bg-white border border-slate-200/80 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-2xs">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-bold text-slate-600 uppercase">Trip Aktif (${allActive.length}):</span>
+              <span class="text-xs font-bold text-slate-600 uppercase">Penjemputan Aktif (${allActive.length}):</span>
               ${allActive.map(b => {
                 const isSelected = batch && b.id === batch.id;
                 return `
@@ -585,16 +582,16 @@ const DriverView = {
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <span class="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">${batch.label}</span>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Active Pickup Control</h2>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Kontrol Penjemputan Aktif</h2>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="window.App.switchTab('batches')" class="px-3.5 h-10 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-emerald-200 transition">
               <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-              <span>Batch Queue</span>
+              <span>Antrean Batch</span>
             </button>
             <button type="button" onclick="window.DriverView.renderTrip(document.getElementById('app-view'), ${batch.id})" class="px-3.5 h-10 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-slate-200 transition">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              <span>Refresh</span>
+              <span>Segarkan</span>
             </button>
           </div>
         </div>
@@ -608,7 +605,7 @@ const DriverView = {
                 ${isAccepted ? 'Batch Diterima — Mulai Menjemput ke Lokasi' : isInTrip ? 'Sedang Dalam Perjalanan Menjemput Mahasiswa' : isAtClinic ? 'Tiba di Poliklinik IT Del' : (batch.status_label || batch.status)}
               </h3>
               <p class="text-xs text-slate-600 mt-1">
-                ${isAccepted ? 'Tekan "Mulai Menjemput" untuk memberi sinyal OTW ke mahasiswa.' : isInTrip ? 'Konfirmasi via Room Chat, tandai "Mahasiswa Naik", lalu klik "Tiba di Klinik".' : 'Seluruh mahasiswa telah diserahkan ke perawat/dokter klinik.'}
+                ${isAccepted ? 'Tekan "Mulai Menjemput" untuk mengirim notifikasi perjalanan ke mahasiswa.' : isInTrip ? 'Konfirmasi via Pesan Penjemputan, tandai "Mahasiswa Naik", lalu klik "Tiba di Klinik".' : 'Seluruh mahasiswa telah diserahkan ke perawat/dokter klinik.'}
               </p>
             </div>
 
@@ -626,7 +623,7 @@ const DriverView = {
               ` : isAtClinic ? `
                 <button type="button" onclick="window.App.switchTab('return')" class="px-5 h-11 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition flex items-center gap-2">
                   <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                  <span>Buka Return Manager</span>
+                  <span>Buka Antrean Kepulangan</span>
                 </button>
               ` : ''}
             </div>
@@ -637,7 +634,7 @@ const DriverView = {
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="text-base font-extrabold text-slate-900">Daftar Penjemputan Mahasiswa (${requests.length} Orang)</h3>
-            <span class="text-xs text-slate-500">Klik Room Chat untuk konfirmasi langsung</span>
+            <span class="text-xs text-slate-500">Klik Pesan untuk konfirmasi langsung</span>
           </div>
 
           <div class="space-y-3">
@@ -667,7 +664,7 @@ const DriverView = {
                   <div class="flex flex-wrap items-center gap-2 shrink-0">
                     <button type="button" onclick="window.PickupChat.open(${r.id}, '${sName.replace(/'/g, "\\'")} • ${sLoc.replace(/'/g, "\\'")}')" class="px-3.5 h-10 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-2xs">
                       <i data-lucide="message-square-text" class="w-4 h-4 text-emerald-600"></i>
-                      <span>Room Chat</span>
+                      <span>Pesan</span>
                     </button>
 
                     ${!isPickedUp && isInTrip ? `
@@ -707,14 +704,14 @@ const DriverView = {
       container.innerHTML = `
         <div class="max-w-4xl mx-auto space-y-5 animate-fade-in-up">
           <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Return Trip Manager</h2>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Pengelolaan Kepulangan ke Asrama</h2>
             <p class="text-xs text-slate-500">Pengantaran kembali mahasiswa yang telah selesai diperiksa dokter ke asrama</p>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200/80 p-10 text-center text-slate-500 space-y-2 shadow-2xs">
             <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
               <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
             </div>
-            <h3 class="text-base font-bold text-slate-900">Belum Ada Return Trip Aktif</h3>
+            <h3 class="text-base font-bold text-slate-900">Belum Ada Antrean Kepulangan Aktif</h3>
             <p class="text-xs text-slate-500 max-w-md mx-auto">
               Mahasiswa saat ini masih dalam proses pemeriksaan di klinik. Begitu selesai diperiksa, mereka akan muncul di daftar pengantaran pulang ini.
             </p>
@@ -738,12 +735,12 @@ const DriverView = {
       <div class="max-w-4xl mx-auto space-y-5 animate-fade-in-up">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Return Trip Manager</h2>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Pengelolaan Kepulangan ke Asrama</h2>
             <p class="text-xs text-slate-500">Antar pulang mahasiswa yang telah selesai pemeriksaan ke asrama</p>
           </div>
           <button type="button" onclick="window.DriverView.render(document.getElementById('app-view'), 'return')" class="px-4 h-10 bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-2 border border-slate-200 transition">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            <span>Refresh</span>
+            <span>Segarkan</span>
           </button>
         </div>
 
@@ -804,7 +801,7 @@ const DriverView = {
     container.innerHTML = `
       <div class="max-w-5xl mx-auto space-y-4 animate-fade-in-up">
         <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Trip Log &amp; Riwayat Perjalanan</h2>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Riwayat Perjalanan Armada</h2>
           <p class="text-xs text-slate-500">Seluruh riwayat perjalanan dan evakuasi mahasiswa yang telah selesai Anda tangani</p>
         </div>
 
@@ -856,7 +853,7 @@ const DriverView = {
   async startBatch(id) {
     try {
       await Api.post(`/driver/batches/${id}/start`);
-      Api.toast('Status diubah ke Driver OTW. Notifikasi dispatch terkirim!', 'success');
+      Api.toast('Driver sedang menuju lokasi penjemputan.', 'success');
       await this.render(document.getElementById('app-view'), 'trip');
     } catch (e) {
       Api.toast(e.message, 'error');
@@ -896,7 +893,7 @@ const DriverView = {
   async completeReturnTrip(id) {
     try {
       await Api.post(`/driver/batches/${id}/return/complete`);
-      Api.toast('Return trip selesai! Seluruh mahasiswa telah sampai di asrama.', 'success');
+      Api.toast('Pengantaran pulang selesai! Seluruh mahasiswa telah sampai di asrama.', 'success');
       window.App.switchTab('history');
     } catch (e) {
       Api.toast(e.message, 'error');

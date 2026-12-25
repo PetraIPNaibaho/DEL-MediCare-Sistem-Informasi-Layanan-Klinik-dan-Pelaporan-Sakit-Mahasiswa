@@ -176,7 +176,7 @@ $logoKlinikDel     = asset('images/logo-klinik-del.png');
 
         <!-- Desktop Navigation Links (lg and above) -->
         <nav id="role-nav" class="hidden lg:flex items-center h-full overflow-x-auto no-scrollbar">
-          <!-- Dynamically injected per role + Situs resmi IT Del + Kontak -->
+          <!-- Dynamically injected per role + Kontak -->
         </nav>
       </div>
 
@@ -193,7 +193,7 @@ $logoKlinikDel     = asset('images/logo-klinik-del.png');
           <!-- Popover Notifikasi (eCourse Clean White Panel) -->
           <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white text-[#1E293B] rounded-lg shadow-xl border border-slate-200 z-50 overflow-hidden">
             <div class="px-4 py-3 bg-white border-b border-slate-200 flex items-center justify-between">
-              <span class="font-semibold text-sm text-[#1E293B]">Notifications</span>
+              <span class="font-semibold text-sm text-[#1E293B]">Notifikasi</span>
               <div class="flex items-center gap-2.5 text-slate-500">
                 <button type="button" onclick="window.Notifications.markAllRead()" class="hover:text-[#35539E] transition flex items-center gap-1 text-xs font-medium" title="Tandai semua sudah dibaca">
                   <i data-lucide="check" class="w-4 h-4"></i>
@@ -256,13 +256,11 @@ $logoKlinikDel     = asset('images/logo-klinik-del.png');
   <!-- Footer (Hidden on Login Screen, Shown when Authenticated) -->
   <footer id="global-footer" class="bg-white border-t border-slate-200 py-4 text-center text-xs text-[#64748B] mt-auto hidden">
     <div class="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
-      <p>&copy; 2026 Institut Teknologi Del &mdash; DEL-MediCare &bull; Klinik Pratama Yayasan Del.</p>
+      <p>&copy; 2026 Institut Teknologi Del &mdash; DEL-MediCare | Klinik Pratama Yayasan Del</p>
       <div class="flex items-center gap-4 text-[#64748B]">
         <button type="button" onclick="window.App.openContactModal()" class="hover:text-[#35539E] font-medium hover:underline">Kontak &amp; Lokasi Klinik</button>
         <span>&bull;</span>
         <button type="button" onclick="window.App.showPublicVerifyPrompt()" class="hover:text-[#35539E] font-medium hover:underline">Cek Keaslian e-Surat</button>
-        <span>&bull;</span>
-        <a href="https://www.del.ac.id" target="_blank" rel="noopener noreferrer" class="hover:text-[#35539E] font-medium hover:underline">Situs resmi IT Del</a>
       </div>
     </div>
   </footer>

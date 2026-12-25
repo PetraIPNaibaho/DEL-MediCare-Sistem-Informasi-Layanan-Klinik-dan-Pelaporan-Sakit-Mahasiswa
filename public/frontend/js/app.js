@@ -176,9 +176,6 @@ const App = {
       }).join('');
 
       const staticLinks = `
-        <a href="https://www.del.ac.id" target="_blank" rel="noopener noreferrer" class="ecourse-nav-link">
-          <span>Situs resmi IT Del</span>
-        </a>
         <button type="button" onclick="window.App.openContactModal()" class="ecourse-nav-link">
           <span>Kontak</span>
         </button>
@@ -202,13 +199,9 @@ const App = {
       }).join('');
 
       const staticMobile = `
-        <a href="https://www.del.ac.id" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-lg border border-white/15 bg-white/10 text-white/95 hover:bg-white/20 transition flex items-center gap-2 text-xs font-medium">
-          <i data-lucide="globe" class="w-4 h-4 shrink-0"></i>
-          <span>Situs resmi IT Del</span>
-        </a>
         <button type="button" onclick="window.App.closeMobileMenu(); window.App.openContactModal();" class="px-3.5 py-2.5 rounded-lg border border-white/15 bg-white/10 text-white/95 hover:bg-white/20 transition flex items-center gap-2 text-xs font-medium text-left">
           <i data-lucide="phone-call" class="w-4 h-4 shrink-0"></i>
-          <span>Kontak &amp; Lokasi Klinik</span>
+          <span>Kontak</span>
         </button>
       `;
 

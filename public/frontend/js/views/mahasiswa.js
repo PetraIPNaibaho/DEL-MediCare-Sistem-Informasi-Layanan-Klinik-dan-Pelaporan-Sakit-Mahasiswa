@@ -69,7 +69,7 @@ const MahasiswaView = {
   getNavItems() {
     return [
       { id: 'dashboard', label: 'Dashboard', icon: 'layout-grid' },
-      { id: 'active', label: 'Antrean & Tracking', icon: 'activity' },
+      { id: 'active', label: 'Antrean & Pelacakan', icon: 'activity' },
       { id: 'history', label: 'Riwayat Medis', icon: 'history' },
       { id: 'letters', label: 'e-Surat Sakit', icon: 'file-text' }
     ];
@@ -111,14 +111,14 @@ const MahasiswaView = {
       return {
         badge: 'Menunggu Konfirmasi Driver',
         title: `Menunggu Konfirmasi Driver — Titik Jemput: ${loc}`,
-        subtitle: `Permintaan ${active.kode} telah masuk sistem dispatch. Driver siaga akan segera mengonfirmasi penjemputan Anda.`
+        subtitle: `Permintaan ${active.kode} telah masuk sistem penjadwalan armada. Driver siaga akan segera mengonfirmasi penjemputan Anda.`
       };
     }
     if (st === 'DRIVER_ACCEPTED' || st === 'DRIVER_ON_THE_WAY') {
       return {
         badge: 'Driver Menuju Lokasi',
         title: `Driver Menuju Lokasi ${loc}`,
-        subtitle: `Driver ${active.batch?.driver || 'Armada Shuttle IT Del'} sedang dalam perjalanan. Gunakan Room Chat untuk konfirmasi titik jemput.`
+        subtitle: `Driver ${active.batch?.driver || 'Armada Shuttle IT Del'} sedang dalam perjalanan. Gunakan Pesan Penjemputan untuk konfirmasi titik jemput.`
       };
     }
     if (st === 'PICKED_UP') {
@@ -186,15 +186,15 @@ const MahasiswaView = {
         <div class="bg-white rounded-lg p-5 border border-[#E2E8F0] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="space-y-1">
             <h2 class="text-lg sm:text-xl font-bold tracking-tight text-[#1E293B]">
-              Halo, ${user.name}!
+              Halo, ${user.name}
             </h2>
             <p class="text-xs text-[#64748B]">
-              Pilih modul layanan di atas untuk mendaftar antrean klinik, meminta penjemputan asrama, atau melihat e-Surat Sakit.
+              Pilih menu layanan di atas untuk mendaftar antrean pemeriksaan, mengajukan penjemputan, atau melihat e-Surat Sakit.
             </p>
           </div>
           <div class="text-xs text-[#64748B] flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-md bg-[#F4F6F9] border border-[#E2E8F0] shrink-0">
-            <span>Asrama: <strong class="text-[#1E293B]">${user.asrama || 'Kampus IT Del'}</strong></span>
-            <span class="text-slate-300">&bull;</span>
+            <span><strong class="text-[#1E293B]">${user.asrama || 'Kampus IT Del'}</strong></span>
+            <span class="text-slate-300">|</span>
             <span>NIM: <strong class="text-[#1E293B] font-mono">${user.identifier}</strong></span>
           </div>
         </div>
@@ -207,10 +207,10 @@ const MahasiswaView = {
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    Status Terkini &bull; ${statusInfo.badge}
+                    Status Terkini | ${statusInfo.badge}
                   </span>
                   <span class="text-xs font-mono font-bold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-lg border border-slate-200">
-                    ${active.kode} &bull; Antrean ${active.nomor_antrean_label || '#' + active.nomor_antrean}
+                    ${active.kode} | Antrean ${active.nomor_antrean_label || '#' + active.nomor_antrean}
                   </span>
                 </div>
 
@@ -227,13 +227,13 @@ const MahasiswaView = {
                 ${needsPickup ? `
                   <button type="button" onclick="window.PickupChat.open(${active.id}, '${active.kode} • ${(active.pickup_location || active.lokasi || '').replace(/'/g, "\\'")}')" class="px-4 h-10 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
                     <i data-lucide="message-square-text" class="w-4 h-4"></i>
-                    <span>Room Chat Driver</span>
+                    <span>Pesan ke Driver</span>
                   </button>
                 ` : ''}
 
                 <button type="button" onclick="window.App.switchTab('active')" class="px-4 h-10 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
                   <i data-lucide="activity" class="w-4 h-4"></i>
-                  <span>Detail Tracking</span>
+                  <span>Detail Pelacakan</span>
                 </button>
 
                 ${active.can_cancel ? `
@@ -283,7 +283,7 @@ const MahasiswaView = {
             <div class="text-2xl font-extrabold text-emerald-700 tracking-tight font-mono">${stats.nomor_antrean || '-'}</div>
             <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
               <i data-lucide="calendar" class="w-3 h-3"></i>
-              <span>${active ? 'Antrean Aktif Hari Ini' : 'Belum ada antrean aktif'}</span>
+              <span>${active ? 'Antrean aktif hari ini' : 'Belum ada antrean aktif'}</span>
             </div>
           </div>
 
@@ -299,7 +299,7 @@ const MahasiswaView = {
             </div>
             <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1 truncate">
               <i data-lucide="clock" class="w-3 h-3 text-teal-600"></i>
-              <span>${!active ? 'Tidak ada armada aktif' : (!needsPickup ? 'Langsung ke Poliklinik' : (active.batch?.driver || 'Menunggu driver'))}</span>
+              <span>${!active ? 'Tidak ada penjemputan aktif' : (!needsPickup ? 'Langsung ke Poliklinik' : (active.batch?.driver || 'Menunggu driver'))}</span>
             </div>
           </div>
 
@@ -315,13 +315,13 @@ const MahasiswaView = {
             </div>
             <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5">
               <span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'}"></span>
-              <span>${active ? 'Sedang Berlangsung' : 'Tidak ada kunjungan aktif'}</span>
+              <span>${active ? 'Sedang berlangsung' : 'Tidak ada kunjungan aktif'}</span>
             </div>
           </div>
 
           <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs hover:border-emerald-300 hover:shadow-xs transition cursor-pointer" onclick="window.App.switchTab('history')">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-slate-500">Riwayat Layanan</span>
+              <span class="text-xs font-semibold text-slate-500">Total Kunjungan</span>
               <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
                 <i data-lucide="history" class="w-4 h-4"></i>
               </span>
@@ -329,7 +329,7 @@ const MahasiswaView = {
             <div class="text-2xl font-extrabold text-slate-900 tracking-tight">${stats.riwayat_layanan || 0} Kali</div>
             <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
               <i data-lucide="clipboard-check" class="w-3 h-3 text-emerald-600"></i>
-              <span>Pemeriksaan di Klinik Del</span>
+              <span>Pemeriksaan di Klinik Pratama IT Del</span>
             </div>
           </div>
 
@@ -341,14 +341,13 @@ const MahasiswaView = {
             <div>
               <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
                 <i data-lucide="badge-check" class="w-4 h-4 text-emerald-600"></i>
-                Digital Medical Certificate
+                e-Surat Sakit Digital
               </span>
               <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">e-Surat Sakit Resmi Terverifikasi</h3>
-              <p class="text-xs text-slate-500">Terbit resmi dari dokter Klinik Pratama IT Del dengan kode verifikasi digital</p>
+              <p class="text-xs text-slate-500">Diterbitkan oleh dokter Klinik Pratama IT Del dengan kode verifikasi digital.</p>
             </div>
-            <button type="button" onclick="window.App.switchTab('letters')" class="px-4 py-2 bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 text-xs font-semibold rounded-xl border border-slate-200 hover:border-emerald-200 transition flex items-center gap-1.5 self-start sm:self-auto">
-              <span>Arsip Semua Surat</span>
-              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            <button type="button" onclick="window.App.switchTab('letters')" class="px-4 py-2 bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 text-xs font-semibold rounded-xl border border-slate-200 hover:border-emerald-200 transition self-start sm:self-auto">
+              Arsip Surat
             </button>
           </div>
 
@@ -394,24 +393,19 @@ const MahasiswaView = {
             ` : `
               <div class="py-7 text-center text-slate-400 text-xs">
                 <i data-lucide="file-question" class="w-8 h-8 text-slate-300 mx-auto mb-2"></i>
-                <p class="font-semibold text-slate-600">Belum ada e-Surat Sakit yang diterbitkan untuk Anda.</p>
-                <p class="text-[11px] text-slate-500 mt-0.5">Surat akan otomatis terbit begitu dokter menyelesaikan pemeriksaan medis.</p>
+                <p class="font-semibold text-slate-600">Belum ada e-Surat Sakit yang diterbitkan.</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Surat akan muncul otomatis setelah pemeriksaan selesai.</p>
               </div>
             `}
           </div>
         </div>
 
-        <!-- 6. LIVE TRACKING / STATUS ALUR PENANGANAN AT BOTTOM (Items #7 & #14 — NO bottom emergency banner) -->
+        <!-- 6. STATUS PENANGANAN MEDIS -->
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5 sm:p-6 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
             <div>
-              <div class="flex items-center gap-2">
-                <span class="text-[11px] font-mono font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">
-                  LIVE TRACKING ${active ? '&bull; ' + active.kode : ''}
-                </span>
-                ${active ? `<span class="text-[11px] font-semibold text-slate-500">${needsPickup ? 'Alur Penjemputan & Klinik' : 'Alur Antrean Datang Mandiri'}</span>` : ''}
-              </div>
-              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">Status Alur Penanganan Medis</h3>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Status Penanganan Medis</h3>
+              ${active ? `<p class="text-xs text-slate-500 mt-0.5">${active.kode} | ${needsPickup ? 'Penjemputan & Pemeriksaan' : 'Datang Mandiri'}</p>` : ''}
             </div>
             ${active ? `
               <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 inline-flex items-center gap-1.5 self-start sm:self-auto">
@@ -430,8 +424,8 @@ const MahasiswaView = {
               <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
                 <i data-lucide="check-circle-2" class="w-6 h-6"></i>
               </div>
-              <p class="text-xs font-bold text-slate-700">Anda tidak memiliki antrean klinik yang sedang berjalan.</p>
-              <p class="text-[11px] text-slate-500 max-w-md mx-auto">Klik tombol <strong>"Antre Klinik"</strong> di bagian atas apabila Anda membutuhkan pemeriksaan dokter atau penjemputan armada.</p>
+              <p class="text-xs font-bold text-slate-700">Tidak ada proses aktif saat ini.</p>
+              <p class="text-[11px] text-slate-500 max-w-md mx-auto">Pilih menu <strong>Lapor Sakit &amp; Antrean Klinik</strong> apabila membutuhkan pemeriksaan atau penjemputan armada.</p>
             </div>
           `}
         </div>
@@ -502,9 +496,9 @@ const MahasiswaView = {
     }
 
     const SEVEN_STAGES = [
-      { key: 'WAITING', label: 'Menunggu Driver', desc: 'Konfirmasi Dispatch', tooltip: 'Permintaan telah masuk sistem antrean penjemputan.' },
-      { key: 'BATCHED', label: 'Dibatch Armada', desc: 'Penugasan Shuttle', tooltip: 'Masuk rombongan jemput armada klinik.' },
-      { key: 'DRIVER_ON_THE_WAY', label: 'Driver OTW', desc: 'Menuju Lokasi', tooltip: 'Driver sedang dalam perjalanan menuju titik jemput Anda.' },
+      { key: 'WAITING', label: 'Menunggu Driver', desc: 'Konfirmasi Penugasan', tooltip: 'Permintaan telah masuk sistem antrean penjemputan.' },
+      { key: 'BATCHED', label: 'Armada Ditugaskan', desc: 'Penugasan Shuttle', tooltip: 'Masuk rombongan jemput armada klinik.' },
+      { key: 'DRIVER_ON_THE_WAY', label: 'Driver Menuju Lokasi', desc: 'Menuju Titik Jemput', tooltip: 'Driver sedang dalam perjalanan menuju titik jemput Anda.' },
       { key: 'PICKED_UP', label: 'Dijemput', desc: 'Menuju Klinik', tooltip: 'Mahasiswa telah naik armada menuju klinik.' },
       { key: 'AT_CLINIC', label: 'Tiba di Klinik', desc: 'Antrean Periksa', tooltip: 'Sudah tiba di Poliklinik IT Del.' },
       { key: 'IN_EXAMINATION', label: 'Diperiksa', desc: 'Ruang Dokter', tooltip: 'Sedang menjalani pemeriksaan oleh dokter.' },
@@ -730,14 +724,14 @@ const MahasiswaView = {
               <span class="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">${active.kode}</span>
               ${Config.getStatusBadge(active.status)}
             </div>
-            <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Live Tracking &amp; Status Antrean</h2>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Pelacakan &amp; Status Antrean</h2>
             <p class="text-xs text-slate-600 mt-0.5">${statusInfo?.title || ''}</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             ${needsPickup ? `
               <button type="button" onclick="window.PickupChat.open(${active.id}, '${active.kode} • ${(active.pickup_location || active.lokasi || '').replace(/'/g, "\\'")}')" class="px-4 h-10 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
                 <i data-lucide="message-square-text" class="w-4 h-4"></i>
-                <span>Room Chat Penjemputan</span>
+                <span>Pesan Penjemputan</span>
               </button>
             ` : ''}
             ${active.can_cancel ? `
@@ -1069,7 +1063,7 @@ const MahasiswaView = {
           </div>
           <div>
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Form Pendaftaran Antrean Klinik</h3>
-            <p class="text-xs text-slate-600">Klinik Pratama Yayasan Del &bull; Pilih datang mandiri atau dijemput armada</p>
+            <p class="text-xs text-slate-600">Klinik Pratama Yayasan Del | Pilih datang mandiri atau dijemput armada</p>
           </div>
         </div>
         <button type="button" onclick="window.App.closeModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-white transition">

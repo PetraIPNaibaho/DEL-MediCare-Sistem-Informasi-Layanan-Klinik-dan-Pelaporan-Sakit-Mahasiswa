@@ -72,13 +72,6 @@ $logoKlinikDel = asset('images/logo-klinik-del.png');
         <p class="text-sm sm:text-[15px] text-blue-100/90 leading-relaxed max-w-md">
           Sistem Informasi Layanan Klinik Pratama &amp; Pelaporan Sakit Mahasiswa kampus IT Del di Laguboti, Toba &mdash; Sumatera Utara.
         </p>
-
-        <div class="pt-2">
-          <a href="https://www.del.ac.id" target="_blank" rel="noopener noreferrer"
-             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white hover:bg-slate-50 text-[#2B468B] font-semibold text-xs sm:text-sm shadow-sm transition">
-            <span>Situs resmi IT Del</span>
-          </a>
-        </div>
       </div>
     </div>
 
@@ -101,8 +94,8 @@ $logoKlinikDel = asset('images/logo-klinik-del.png');
 
         <!-- Welcome Heading -->
         <div class="space-y-1">
-          <h2 class="text-2xl sm:text-[26px] font-bold text-[#2B2660] tracking-tight">Welcome back</h2>
-          <p class="text-xs sm:text-sm text-[#64748B]">Log in to DEL-MediCare Institut Teknologi Del</p>
+          <h2 class="text-2xl sm:text-[26px] font-bold text-[#2B2660] tracking-tight">Selamat Datang</h2>
+          <p class="text-xs sm:text-sm text-[#64748B]">Masuk ke portal DEL-MediCare Institut Teknologi Del</p>
         </div>
 
         <!-- Role Selector: 5 Horizontal Tabs -->
@@ -142,9 +135,9 @@ $logoKlinikDel = asset('images/logo-klinik-del.png');
           </div>
 
           <div class="space-y-1.5">
-            <label for="login-password" class="block text-xs sm:text-sm font-medium text-[#1E293B]">Password</label>
+            <label for="login-password" class="block text-xs sm:text-sm font-medium text-[#1E293B]">Kata Sandi</label>
             <div class="relative">
-              <input type="password" id="login-password" name="password" required class="w-full text-sm pl-3.5 pr-10 py-2.5 bg-white border border-[#CBD5E1] rounded-md text-[#1E293B] placeholder-slate-400 focus:border-[#35539E] focus:ring-2 focus:ring-[#35539E]/20 focus:outline-none transition" placeholder="Enter your password">
+              <input type="password" id="login-password" name="password" required class="w-full text-sm pl-3.5 pr-10 py-2.5 bg-white border border-[#CBD5E1] rounded-md text-[#1E293B] placeholder-slate-400 focus:border-[#35539E] focus:ring-2 focus:ring-[#35539E]/20 focus:outline-none transition" placeholder="Masukkan kata sandi">
               <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-[#35539E] transition" title="Tampilkan sandi">
                 <i data-lucide="eye" id="password-toggle-icon" class="w-4 h-4"></i>
               </button>
@@ -153,7 +146,7 @@ $logoKlinikDel = asset('images/logo-klinik-del.png');
 
           <div class="pt-1">
             <button type="submit" id="login-submit-btn" class="w-full h-11 bg-[#35539E] hover:bg-[#2B468B] active:bg-[#243B73] text-white font-semibold text-sm rounded-md shadow-xs transition flex items-center justify-center gap-2">
-              <span>Log in</span>
+              <span>Masuk</span>
             </button>
           </div>
         </form>
@@ -162,7 +155,7 @@ $logoKlinikDel = asset('images/logo-klinik-del.png');
 
       <!-- Bottom Footer Notice -->
       <div class="text-center text-[11px] text-slate-400 pt-6">
-        <p>&copy; 2026 Institut Teknologi Del &bull; Klinik Pratama Yayasan Del</p>
+        <p>&copy; 2026 Institut Teknologi Del &mdash; DEL-MediCare | Klinik Pratama Yayasan Del</p>
       </div>
     </div>
 

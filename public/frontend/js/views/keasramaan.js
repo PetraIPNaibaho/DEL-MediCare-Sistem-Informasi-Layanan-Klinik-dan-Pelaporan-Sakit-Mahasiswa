@@ -31,7 +31,7 @@ const KeasramaanView = {
       container.innerHTML = `
         <div class="bg-rose-50 border border-rose-200 rounded-3xl p-6 text-center max-w-lg mx-auto">
           <i data-lucide="alert-circle" class="w-10 h-10 text-rose-500 mx-auto mb-2"></i>
-          <h3 class="text-sm font-bold text-rose-800">Gagal Memuat Data Warden Hub</h3>
+          <h3 class="text-sm font-bold text-rose-800">Gagal Memuat Data Keasramaan</h3>
           <p class="text-xs text-rose-600 mt-1 mb-4">${err.message}</p>
           <button onclick="window.KeasramaanView.render(document.getElementById('app-view'), '${tab}')" class="px-5 py-2.5 bg-rose-600 text-white rounded-xl text-xs font-semibold hover:bg-rose-700 transition">Coba Lagi</button>
         </div>
@@ -93,35 +93,32 @@ const KeasramaanView = {
         <div class="bg-white rounded-lg border border-[#E2E8F0] p-5 shadow-2xs space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#EEF2FB] text-[#35539E] border border-[#DCE5F7] text-[11px] font-semibold">
-                <i data-lucide="building-2" class="w-3.5 h-3.5"></i> Dormitory Health Matrix &bull; Keasramaan IT Del
-              </span>
-              <h2 class="text-xl font-bold text-[#1E293B] mt-1 tracking-tight">
-                ${user.name || 'Keasramaan IT Del'}
+              <h2 class="text-xl font-bold text-[#1E293B] tracking-tight">
+                Pemantauan Kesehatan Asrama
               </h2>
-              <p class="text-xs text-[#64748B]">Pantau sebaran kesehatan 6 gedung asrama dan validasi izin sakit mahasiswa secara langsung.</p>
+              <p class="text-xs text-[#64748B] mt-0.5">${user.name || 'Keasramaan IT Del'} &mdash; Pantau kondisi kesehatan mahasiswa di 6 gedung asrama dan validasi izin istirahat sakit.</p>
             </div>
             <div class="grid grid-cols-3 gap-2.5 shrink-0">
               <div class="px-3.5 py-2 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0] cursor-pointer hover:border-[#35539E]" onclick="window.App.switchTab('students')">
                 <div class="text-[10px] font-semibold uppercase text-[#64748B]">Sakit Aktif</div>
-                <div class="text-base font-bold font-mono text-[#35539E]">${stats.mahasiswa_sakit || 0} Mhs</div>
+                <div class="text-base font-bold font-mono text-[#35539E]">${stats.mahasiswa_sakit || 0} Mahasiswa</div>
               </div>
               <div class="px-3.5 py-2 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0]">
                 <div class="text-[10px] font-semibold uppercase text-[#64748B]">e-Surat Hari Ini</div>
-                <div class="text-base font-bold font-mono text-[#1E293B]">${stats.surat_masuk_hari_ini || 0}</div>
+                <div class="text-base font-bold font-mono text-[#1E293B]">${stats.surat_masuk_hari_ini || 0} Surat</div>
               </div>
               <div class="px-3.5 py-2 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0] cursor-pointer hover:border-amber-400" onclick="window.App.switchTab('verifications')">
-                <div class="text-[10px] font-semibold uppercase text-[#64748B]">Pending Izin</div>
-                <div class="text-base font-bold font-mono text-amber-600">${pendingValidations.length}</div>
+                <div class="text-[10px] font-semibold uppercase text-[#64748B]">Menunggu Validasi</div>
+                <div class="text-base font-bold font-mono text-amber-600">${pendingValidations.length} Izin</div>
               </div>
             </div>
           </div>
 
-          <!-- 6-DORMITORY INCIDENCE HEATMAP -->
+          <!-- SEBARAN KESEHATAN PER ASRAMA -->
           <div class="pt-2 border-t border-slate-100">
             <div class="flex items-center justify-between mb-2.5">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">6-Dormitory Incidence Heatmap</span>
-              <button type="button" onclick="window.App.switchTab('students')" class="text-xs font-semibold text-[#35539E] hover:underline">Detail Monitoring &rarr;</button>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Sebaran Kesehatan per Asrama</span>
+              <button type="button" onclick="window.App.switchTab('students')" class="text-xs font-semibold text-[#35539E] hover:underline">Detail Monitoring</button>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
               ${Object.keys(dormHeatmap).map(dormKey => {
@@ -147,10 +144,10 @@ const KeasramaanView = {
         <section class="bg-white rounded-lg border border-[#E2E8F0] shadow-2xs overflow-hidden">
           <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F4F6F9]/60">
             <div>
-              <h3 class="text-sm font-bold text-[#1E293B]">Validasi Izin Sakit Asrama Menunggu Persetujuan</h3>
-              <p class="text-[11px] text-[#64748B]">Konfirmasi 1-klik izin istirahat kamar dari e-Surat resmi Klinik Pratama IT Del</p>
+              <h3 class="text-sm font-bold text-[#1E293B]">Validasi Izin Sakit Asrama</h3>
+              <p class="text-[11px] text-[#64748B]">Konfirmasi izin istirahat sakit mahasiswa berdasarkan e-Surat resmi Klinik Pratama IT Del.</p>
             </div>
-            <button type="button" onclick="window.App.switchTab('verifications')" class="text-xs font-semibold text-[#35539E] hover:underline">Semua Validasi &rarr;</button>
+            <button type="button" onclick="window.App.switchTab('verifications')" class="text-xs font-semibold text-[#35539E] hover:underline shrink-0">Lihat Semua</button>
           </div>
 
           <div class="p-5 space-y-3">
@@ -159,8 +156,8 @@ const KeasramaanView = {
                 <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
                   <i data-lucide="check-check" class="w-5 h-5"></i>
                 </div>
-                <p class="text-sm font-semibold text-[#1E293B]">Semua Izin Sakit Asrama Sudah Terverifikasi</p>
-                <p class="text-xs text-[#64748B]">Tidak ada pengajuan izin istirahat baru yang menunggu persetujuan pembina.</p>
+                <p class="text-sm font-semibold text-[#1E293B]">Seluruh izin istirahat sakit telah terverifikasi.</p>
+                <p class="text-xs text-[#64748B]">Tidak ada pengajuan baru yang menunggu persetujuan.</p>
               </div>
             ` : pendingValidations.map(l => `
               <div class="p-4 rounded-lg border border-[#E2E8F0] bg-[#F4F6F9]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -171,7 +168,7 @@ const KeasramaanView = {
                     <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">Menunggu Validasi</span>
                   </div>
                   <p class="text-xs text-[#64748B]">
-                    Asrama: <strong class="text-[#1E293B]">${l.asrama || l.student?.asrama || 'Asrama Kampus'}</strong> &bull;
+                    Asrama: <strong class="text-[#1E293B]">${l.asrama || l.student?.asrama || 'Asrama Kampus'}</strong> |
                     Izin: <span class="font-mono text-[#35539E]">${l.mulai_izin || '-'} s.d ${l.selesai_izin || '-'}</span>
                   </p>
                   <p class="text-xs text-[#64748B] italic">"${l.keterangan || l.diagnosis || 'Izin Istirahat Medis'}"</p>
@@ -209,8 +206,8 @@ const KeasramaanView = {
         
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-black text-slate-900">Instant Verification Workflow</h2>
-            <p class="text-xs text-slate-500">Konfirmasi status izin sakit mahasiswa dengan sakelar satu-klik dan stempel jejak audit digital</p>
+            <h2 class="text-2xl font-black text-slate-900">Validasi Izin Sakit Asrama</h2>
+            <p class="text-xs text-slate-500">Konfirmasi status izin istirahat sakit mahasiswa beserta waktu verifikasi digital.</p>
           </div>
           <button onclick="window.KeasramaanView.render(document.getElementById('app-view'), 'verifications')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
@@ -226,7 +223,7 @@ const KeasramaanView = {
                 <th class="py-3 px-4">Mahasiswa / NIM</th>
                 <th class="py-3 px-4">Gedung Asrama</th>
                 <th class="py-3 px-4">Periode Izin</th>
-                <th class="py-3 px-4">Status & Audit Stamp</th>
+                <th class="py-3 px-4">Status Verifikasi</th>
                 <th class="py-3 px-4 text-right">Verifikasi</th>
               </tr>
             </thead>
@@ -342,7 +339,7 @@ const KeasramaanView = {
   async verifyLetter(id) {
     try {
       await Api.post(`/keasramaan/letters/${id}/verify`);
-      Api.toast('Izin asrama berhasil disetujui & notifikasi terkirim ke warden.', 'success');
+      Api.toast('Izin asrama berhasil disetujui & notifikasi terkirim ke pembina asrama.', 'success');
       await this.render(document.getElementById('app-view'), 'verifications');
     } catch (e) {
       Api.toast(e.message, 'error');
