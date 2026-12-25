@@ -165,6 +165,8 @@ const App = {
       this.activeTab = items[0].id;
     }
 
+    const showContact = role === Config.ROLES.MAHASISWA;
+
     const renderDesktopButtons = () => {
       const roleButtons = items.map(item => {
         const isActive = this.activeTab === item.id;
@@ -175,11 +177,11 @@ const App = {
         `;
       }).join('');
 
-      const staticLinks = `
+      const staticLinks = showContact ? `
         <button type="button" onclick="window.App.openContactModal()" class="ecourse-nav-link">
           <span>Kontak</span>
         </button>
-      `;
+      ` : '';
 
       return roleButtons + staticLinks;
     };
@@ -198,12 +200,12 @@ const App = {
         `;
       }).join('');
 
-      const staticMobile = `
+      const staticMobile = showContact ? `
         <button type="button" onclick="window.App.closeMobileMenu(); window.App.openContactModal();" class="px-3.5 py-2.5 rounded-lg border border-white/15 bg-white/10 text-white/95 hover:bg-white/20 transition flex items-center gap-2 text-xs font-medium text-left">
           <i data-lucide="phone-call" class="w-4 h-4 shrink-0"></i>
           <span>Kontak</span>
         </button>
-      `;
+      ` : '';
 
       return roleButtons + staticMobile;
     };
