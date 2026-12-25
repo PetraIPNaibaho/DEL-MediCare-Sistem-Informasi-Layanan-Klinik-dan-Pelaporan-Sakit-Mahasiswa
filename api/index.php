@@ -40,9 +40,9 @@ foreach ($tmpDirs as $dir) {
 
 // 1b. Injeksi default environment serverless langsung di runtime PHP
 // (Vercel modern mengabaikan blok "env" di vercel.json untuk serverless functions)
-$rawHost = $_SERVER['HTTP_HOST'] ?? 'del-medicare.my.id';
+$rawHost = $_SERVER['HTTP_HOST'] ?? 'www.del-medicare.my.id';
 $hostOnly = strtolower(explode(':', $rawHost)[0]);
-$isCustomDomain = $hostOnly === 'del-medicare.my.id';
+$isCustomDomain = $hostOnly === 'del-medicare.my.id' || str_ends_with($hostOnly, '.del-medicare.my.id');
 
 $defaultEnv = [
     'VERCEL' => '1',
@@ -64,9 +64,9 @@ $defaultEnv = [
     'SESSION_SECURE_COOKIE' => 'true',
     'SESSION_SAME_SITE' => 'lax',
     'SESSION_LIFETIME' => '1440',
-    'SANCTUM_STATEFUL_DOMAINS' => 'del-medicare.my.id',
+    'SANCTUM_STATEFUL_DOMAINS' => 'www.del-medicare.my.id,del-medicare.my.id',
     'SANCTUM_EXPIRATION' => '1440',
-    'CORS_ALLOWED_ORIGINS' => 'https://del-medicare.my.id',
+    'CORS_ALLOWED_ORIGINS' => 'https://www.del-medicare.my.id,https://del-medicare.my.id',
 ];
 
 if ($isCustomDomain) {

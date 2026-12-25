@@ -20,7 +20,7 @@ return [
 
     'stateful' => array_values(array_filter(array_map('trim', explode(',', (string) env('SANCTUM_STATEFUL_DOMAINS', sprintf(
         '%s%s',
-        'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1,del-medicare.my.id',
+        'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1,www.del-medicare.my.id,del-medicare.my.id',
         Sanctum::currentApplicationUrlWithPort(),
     )))))),
 
