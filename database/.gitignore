@@ -1,0 +1,1 @@
+# *.sqlite* (Disertakan agar Vercel serverless memiliki seed database awal)

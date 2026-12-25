@@ -1,0 +1,728 @@
+/* DEL-MediCare Custom Stylesheet — eCourse Institut Teknologi Del Academic Aesthetic */
+
+:root {
+  --del-primary: #35539E;
+  --del-primary-dark: #2B468B;
+  --del-indigo-deep: #3B2F7E;
+  --del-royal-blue: #3A66B7;
+  --del-canvas: #F4F6F9;
+  --del-surface: #FFFFFF;
+  --del-border: #E2E8F0;
+  --del-heading: #1E293B;
+  --del-muted: #64748B;
+}
+
+/* Base Typography */
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--del-canvas);
+  color: var(--del-heading);
+}
+
+/* ==========================================================================
+   eCOURSE IT DEL — LOGIN GRADIENT & GEOMETRIC PASTEL CARD BANNERS
+   ========================================================================== */
+.ecourse-login-gradient {
+  background: linear-gradient(150deg, #3B2F7E 0%, #344496 48%, #3A66B7 100%);
+}
+
+.ecourse-card-banner {
+  position: relative;
+  height: 7rem;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+}
+
+/* Geometric Faceted Mint Green (eCourse Card 1 style) */
+.ecourse-banner-mint {
+  background-color: #54A58B;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='140' viewBox='0 0 320 140'%3E%3Crect width='320' height='140' fill='%2356a68d'/%3E%3Cpolygon points='0,0 80,0 40,70' fill='%2368b79e' fill-opacity='0.65'/%3E%3Cpolygon points='80,0 160,0 120,70' fill='%23439179' fill-opacity='0.6'/%3E%3Cpolygon points='160,0 240,0 200,70' fill='%2372c0a8' fill-opacity='0.55'/%3E%3Cpolygon points='240,0 320,0 280,70' fill='%23499981' fill-opacity='0.65'/%3E%3Cpolygon points='40,70 120,70 80,140' fill='%2363b299' fill-opacity='0.7'/%3E%3Cpolygon points='120,70 200,70 160,140' fill='%233d8b73' fill-opacity='0.5'/%3E%3Cpolygon points='200,70 280,70 240,140' fill='%236cbba2' fill-opacity='0.6'/%3E%3Cpolygon points='0,140 40,70 80,140' fill='%234b9c83' fill-opacity='0.6'/%3E%3Cpolygon points='280,70 320,140 240,140' fill='%2346967e' fill-opacity='0.7'/%3E%3C/svg%3E");
+}
+
+/* Geometric Faceted Rose Pink (eCourse Card 2 style) */
+.ecourse-banner-rose {
+  background-color: #D8779B;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='140' viewBox='0 0 320 140'%3E%3Crect width='320' height='140' fill='%23d9799d'/%3E%3Cpolygon points='0,0 90,0 45,75' fill='%23e590b0' fill-opacity='0.65'/%3E%3Cpolygon points='90,0 180,0 135,75' fill='%23c8658a' fill-opacity='0.6'/%3E%3Cpolygon points='180,0 270,0 225,75' fill='%23e998b7' fill-opacity='0.55'/%3E%3Cpolygon points='270,0 320,0 320,75 225,75' fill='%23cf6d92' fill-opacity='0.6'/%3E%3Cpolygon points='45,75 135,75 90,140' fill='%23e087a8' fill-opacity='0.7'/%3E%3Cpolygon points='135,75 225,75 180,140' fill='%23c46086' fill-opacity='0.55'/%3E%3Cpolygon points='225,75 315,75 270,140' fill='%23e795b4' fill-opacity='0.6'/%3E%3C/svg%3E");
+}
+
+/* Geometric Pastel Lavender Grid (eCourse Card 4/5 style) */
+.ecourse-banner-lavender {
+  background-color: #A2A0E8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='140' viewBox='0 0 320 140'%3E%3Crect width='320' height='140' fill='%23a6a4ea'/%3E%3Crect x='0' y='0' width='40' height='40' fill='%23918fdc' fill-opacity='0.55'/%3E%3Crect x='40' y='40' width='40' height='40' fill='%23b9b7f2' fill-opacity='0.65'/%3E%3Crect x='80' y='0' width='40' height='40' fill='%23b5b3f0' fill-opacity='0.55'/%3E%3Crect x='120' y='40' width='40' height='40' fill='%238c8ad8' fill-opacity='0.5'/%3E%3Crect x='160' y='0' width='40' height='40' fill='%239694df' fill-opacity='0.6'/%3E%3Crect x='200' y='40' width='40' height='40' fill='%23bebcf5' fill-opacity='0.55'/%3E%3Crect x='240' y='0' width='40' height='40' fill='%238e8cda' fill-opacity='0.5'/%3E%3Crect x='280' y='40' width='40' height='40' fill='%23b4b2ef' fill-opacity='0.6'/%3E%3Crect x='0' y='80' width='40' height='60' fill='%23b7b5f1' fill-opacity='0.45'/%3E%3Crect x='80' y='80' width='40' height='60' fill='%238a88d7' fill-opacity='0.45'/%3E%3Crect x='160' y='80' width='40' height='60' fill='%23b8b6f2' fill-opacity='0.5'/%3E%3Crect x='240' y='80' width='40' height='60' fill='%239492de' fill-opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* Warm Amber Organic Waves (eCourse Card 6 style) */
+.ecourse-banner-amber {
+  background-color: #DEC17C;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='140' viewBox='0 0 320 140'%3E%3Crect width='320' height='140' fill='%23e1c580'/%3E%3Cpath d='M0 30 Q 80 85 160 30 T 320 30' fill='none' stroke='%23cea95a' stroke-width='10' stroke-opacity='0.45'/%3E%3Cpath d='M0 60 Q 80 115 160 60 T 320 60' fill='none' stroke='%23edd89d' stroke-width='10' stroke-opacity='0.55'/%3E%3Cpath d='M0 90 Q 80 145 160 90 T 320 90' fill='none' stroke='%23c8a152' stroke-width='10' stroke-opacity='0.4'/%3E%3Cpath d='M0 120 Q 80 165 160 120 T 320 120' fill='none' stroke='%23f0dea7' stroke-width='10' stroke-opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* Soft Sky-Slate Diamond Pattern (eCourse Card 4 style) */
+.ecourse-banner-sky {
+  background-color: #9BB8D8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='140' viewBox='0 0 320 140'%3E%3Crect width='320' height='140' fill='%23a6c0dd'/%3E%3Cpolygon points='40,0 80,40 40,80 0,40' fill='%23bcd2ea' fill-opacity='0.6'/%3E%3Cpolygon points='120,0 160,40 120,80 80,40' fill='%2388a7cb' fill-opacity='0.5'/%3E%3Cpolygon points='200,0 240,40 200,80 160,40' fill='%23c2d7ed' fill-opacity='0.55'/%3E%3Cpolygon points='280,0 320,40 280,80 240,40' fill='%238da9cc' fill-opacity='0.55'/%3E%3Cpolygon points='80,60 120,100 80,140 40,100' fill='%23c0d5ec' fill-opacity='0.6'/%3E%3Cpolygon points='160,60 200,100 160,140 120,100' fill='%2384a3c7' fill-opacity='0.5'/%3E%3Cpolygon points='240,60 280,100 240,140 200,100' fill='%23bed3eb' fill-opacity='0.6'/%3E%3C/svg%3E");
+}
+
+/* Academic Indigo Faceted Pattern */
+.ecourse-banner-indigo {
+  background-color: #7D8DD8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='140' viewBox='0 0 320 140'%3E%3Crect width='320' height='140' fill='%237e8ed9'/%3E%3Cpolygon points='0,0 100,0 50,70' fill='%2399a7e6' fill-opacity='0.6'/%3E%3Cpolygon points='100,0 200,0 150,70' fill='%236878c7' fill-opacity='0.55'/%3E%3Cpolygon points='200,0 320,0 260,70' fill='%239aa8e8' fill-opacity='0.55'/%3E%3Cpolygon points='50,70 150,70 100,140' fill='%236272c2' fill-opacity='0.5'/%3E%3Cpolygon points='150,70 260,70 205,140' fill='%2394a2e3' fill-opacity='0.6'/%3E%3C/svg%3E");
+}
+
+/* eCourse Academic Surface & Card Elevation */
+.ecourse-surface {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.ecourse-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 3.5rem;
+  padding: 0 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.ecourse-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+}
+
+.ecourse-nav-link.active {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: inset 0 -3px 0 #FFFFFF;
+}
+
+@keyframes scaleUp {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(37, 99, 235, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+  }
+}
+
+@keyframes pulseGlowEmerald {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes pulseGlowOrange {
+  0% {
+    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(249, 115, 22, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0);
+  }
+}
+
+@keyframes gradientShine {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes holographicShimmer {
+  0% {
+    border-color: rgba(6, 182, 212, 0.5);
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.2);
+  }
+  50% {
+    border-color: rgba(168, 85, 247, 0.6);
+    box-shadow: 0 0 25px rgba(168, 85, 247, 0.25);
+  }
+  100% {
+    border-color: rgba(16, 185, 129, 0.5);
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+  }
+}
+
+.animate-scale-up {
+  animation: scaleUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-float {
+  animation: floatSlow 5s ease-in-out infinite;
+}
+
+.pulse-ring-blue {
+  animation: pulseRing 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+.pulse-ring-emerald {
+  animation: pulseGlowEmerald 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+.pulse-ring-orange {
+  animation: pulseGlowOrange 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+.btn-gradient-shine {
+  background-size: 200% 200%;
+  animation: gradientShine 3s ease infinite;
+}
+
+.holographic-card {
+  animation: holographicShimmer 6s infinite ease-in-out;
+}
+
+/* Glassmorphism Classes */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.glass-card-dark {
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Stepper Connector Lines */
+.stepper-connector {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  right: -50%;
+  height: 3px;
+  z-index: 0;
+}
+
+/* Floating Label Styles */
+.floating-group {
+  position: relative;
+}
+
+.floating-input {
+  width: 100%;
+  padding-top: 1.25rem;
+  padding-bottom: 0.5rem;
+}
+
+.floating-input:focus ~ .floating-label,
+.floating-input:not(:placeholder-shown) ~ .floating-label {
+  transform: translateY(-0.85rem) scale(0.85);
+}
+
+.floating-label {
+  position: absolute;
+  left: 2.5rem;
+  top: 0.95rem;
+  pointer-events: none;
+  transform-origin: 0 0;
+  transition: transform 0.15s ease-out, color 0.15s ease-out;
+  color: #94a3b8;
+  font-size: 0.8125rem;
+}
+
+/* Unified Soft Healthcare Mint-Emerald Daylight Palette Helpers */
+.daylight-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  border-radius: 1rem;
+}
+
+/* Minimalist Floating Backsound Equalizer Bars */
+@keyframes backsoundEqBar {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.backsound-eq-bar {
+  display: inline-block;
+  width: 2.5px;
+  height: 12px;
+  border-radius: 9999px;
+  transform-origin: bottom center;
+  animation: backsoundEqBar 0.9s ease-in-out infinite;
+}
+
+.backsound-eq-bar:nth-child(1) {
+  animation-delay: 0s;
+  animation-duration: 0.85s;
+}
+
+.backsound-eq-bar:nth-child(2) {
+  animation-delay: 0.2s;
+  animation-duration: 0.65s;
+}
+
+.backsound-eq-bar:nth-child(3) {
+  animation-delay: 0.4s;
+  animation-duration: 0.95s;
+}
+
+/* Doctor Digital Signature Stamp */
+.doctor-stamp {
+  display: inline-block;
+  padding: 4px 10px;
+  text-transform: uppercase;
+  font-size: 10px;
+  font-weight: 800;
+  color: #059669;
+  border: 2px dashed #059669;
+  border-radius: 6px;
+  transform: rotate(-3deg);
+  letter-spacing: 0.05em;
+  background: rgba(16, 185, 129, 0.08);
+}
+
+/* Custom Scrollbar for clean UI */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Print Styling for Surat Sakit */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-surat, #printable-surat * {
+    visibility: visible;
+  }
+  #printable-surat {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 20px;
+    box-shadow: none;
+    border: none;
+  }
+}
+
+/* Medical Tech Portal Specific Styling (Split Screen 45:55 Modern Indonesian Health-Tech) */
+.bg-mesh-medical {
+  background: 
+    radial-gradient(at 10% 20%, rgba(209, 250, 229, 0.75) 0px, transparent 50%),
+    radial-gradient(at 90% 80%, rgba(204, 251, 241, 0.65) 0px, transparent 50%),
+    radial-gradient(at 50% 50%, rgba(240, 253, 244, 0.85) 0px, transparent 65%),
+    linear-gradient(150deg, #f0fdf4 0%, #ecfdf5 45%, #f8fafc 100%);
+}
+
+.dot-grid-pattern {
+  background-image: radial-gradient(#10b981 1.2px, transparent 1.2px);
+  background-size: 20px 20px;
+  mask-image: linear-gradient(to right, transparent, black 35%);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 35%);
+  opacity: 0.15;
+}
+
+.glass-card-portal {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 20px 40px -15px rgba(5, 150, 105, 0.08), 0 0 30px rgba(255, 255, 255, 0.8) inset;
+}
+
+/* ==========================================================================
+   DEL-MEDICARE CINEMATIC INTRO SPLASH SCREEN
+   3-Stage High-End Transition into Portal Masuk Terpadu:
+   1. Tahap 1 (Teks Merenggang): Layar bersih, teks DEL-MediCare fade-in + wide letter-spacing
+   2. Tahap 2 (Menyatu ke Dalam Kartu/Kotak): Merapat halus, kartu gradasi IT Del muncul, teks putih, tagline muncul
+   3. Tahap 3 (Zoom Penuh & Transisi ke Halaman Login): Zoom-in skala penuh & transisi mulus ke portal login
+   ========================================================================== */
+
+#del-splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #f8fafc;
+  transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Dynamic ambient radial aura */
+.splash-ambient-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(224, 242, 254, 0.85) 0%, rgba(240, 249, 255, 0.6) 45%, #f8fafc 80%);
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+/* Subtle medical cross-dot grid texture */
+.splash-grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    radial-gradient(rgba(15, 76, 129, 0.08) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(2, 132, 199, 0.06) 1.5px, transparent 1.5px);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+  pointer-events: none;
+}
+
+/* Central Card Wrapper */
+#splash-card-wrapper {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 1.5rem;
+}
+
+/* Morphing Card */
+.splash-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 28px;
+  box-shadow: none;
+  padding: 1.5rem 2rem;
+  max-width: 92vw;
+  width: auto;
+  transform-origin: center center;
+  will-change: transform, background, box-shadow, border-radius;
+  transition: 
+    background 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+    padding 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+    width 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.85s cubic-bezier(0.7, 0, 0.2, 1),
+    border-radius 0.6s ease;
+}
+
+/* Card inner shimmer effect */
+@keyframes splashShimmerWave {
+  0% { transform: translateX(-150%) rotate(25deg); }
+  100% { transform: translateX(250%) rotate(25deg); }
+}
+
+.splash-card-shimmer {
+  position: absolute;
+  inset: -100px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  opacity: 0;
+  transform: translateX(-150%) rotate(25deg);
+  pointer-events: none;
+}
+
+/* Card Watermark */
+.splash-watermark {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+/* Institutional Badge */
+.splash-badge {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+}
+
+/* Stage 1: Text Merenggang (Wide Letter-Spacing & Fade-In) */
+.splash-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: 0.36em; /* Merenggang */
+  white-space: nowrap;
+  transform-origin: center center;
+  opacity: 0;
+  transform: scale(0.96) translateY(4px);
+  transition: 
+    letter-spacing 0.85s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.65s ease-out,
+    transform 0.65s ease-out;
+  will-change: letter-spacing, opacity, transform;
+}
+
+@media (max-width: 640px) {
+  .splash-title {
+    letter-spacing: 0.22em;
+  }
+}
+
+/* Initial Text Colors (Clean Academic IT Del Royal Blue & Indigo) */
+.splash-del {
+  color: #3B2F7E; /* IT Del Deep Violet-Indigo */
+  transition: color 0.6s ease, text-shadow 0.6s ease;
+}
+
+.splash-dash {
+  color: #3A66B7; /* Academic Royal Blue */
+  margin: 0 0.05em;
+  transition: color 0.6s ease, text-shadow 0.6s ease;
+}
+
+.splash-medicare {
+  color: #35539E; /* Primary eCourse IT Del Blue */
+  transition: color 0.6s ease, text-shadow 0.6s ease;
+}
+
+/* Tagline Wrapper */
+.splash-tagline-wrapper {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.6s ease-out 0.15s, transform 0.6s ease-out 0.15s;
+}
+
+/* State 1 Active */
+#del-splash-screen.stage-1 .splash-title {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* State 2 Active: Menyatu ke Dalam Kartu/Kotak */
+#del-splash-screen.stage-2 .splash-card {
+  background: linear-gradient(135deg, #3B2F7E 0%, #35539E 52%, #3A66B7 100%);
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 
+    0 25px 60px -12px rgba(53, 83, 158, 0.45),
+    0 0 45px rgba(58, 102, 183, 0.25),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  border-radius: 24px;
+  padding: 2.5rem 3.5rem;
+  width: 580px;
+}
+
+@media (max-width: 640px) {
+  #del-splash-screen.stage-2 .splash-card {
+    padding: 2rem 1.5rem;
+    width: 92vw;
+  }
+}
+
+#del-splash-screen.stage-2 .splash-card-shimmer {
+  opacity: 1;
+  animation: splashShimmerWave 2.2s ease-in-out infinite;
+}
+
+#del-splash-screen.stage-2 .splash-watermark {
+  opacity: 0.12;
+}
+
+#del-splash-screen.stage-2 .splash-badge {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Text Merapat ke Tengah */
+#del-splash-screen.stage-2 .splash-title {
+  letter-spacing: -0.01em; /* Merapat */
+}
+
+/* Text Colors Morph to Crisp Pure White */
+#del-splash-screen.stage-2 .splash-del {
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+#del-splash-screen.stage-2 .splash-dash {
+  color: #c7d2fe;
+  text-shadow: 0 0 12px rgba(199, 210, 254, 0.6);
+}
+
+#del-splash-screen.stage-2 .splash-medicare {
+  color: #ffffff;
+  text-shadow: 0 0 16px rgba(191, 219, 254, 0.45), 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+#del-splash-screen.stage-2 .splash-tagline-wrapper {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* State 3 Active: Zoom Penuh & Transisi ke Halaman Login */
+#del-splash-screen.stage-3 .splash-card {
+  transform: scale(34);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@media (max-width: 640px) {
+  #del-splash-screen.stage-3 .splash-card {
+    transform: scale(42);
+  }
+}
+
+/* Inner contents fade out fast during full zoom so it doesn't stretch or pixelate */
+#del-splash-screen.stage-3 .splash-card > * {
+  opacity: 0 !important;
+  transition: opacity 0.2s ease-out;
+}
+
+/* Full overlay fade out */
+#del-splash-screen.stage-fade-out {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Skip Button Quick Dissolve */
+#del-splash-screen.splash-skip-fade {
+  opacity: 0 !important;
+  transition: opacity 0.18s ease-out !important;
+  pointer-events: none !important;
+}
+
+/* Sleek Skip Button (Pill Glassmorphic) */
+.splash-skip-btn {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(203, 213, 225, 0.8);
+  box-shadow: 0 4px 14px rgba(15, 76, 129, 0.08);
+  color: #334155;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  user-select: none;
+}
+
+.splash-skip-btn:hover {
+  background: #ffffff;
+  color: #35539E;
+  border-color: rgba(147, 197, 253, 0.9);
+  box-shadow: 0 6px 20px rgba(53, 83, 158, 0.16);
+  transform: translateY(-1px) scale(1.04);
+}
+
+.splash-skip-btn:active {
+  transform: scale(0.96);
+}
+
+@media (max-width: 640px) {
+  .splash-skip-btn {
+    bottom: 1rem;
+    right: 1rem;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.7rem;
+  }
+}

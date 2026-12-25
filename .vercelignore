@@ -1,0 +1,23 @@
+node_modules
+vendor
+.git
+.github
+.vscode
+.idea
+.cursor
+.codex
+.zed
+tests
+phpunit.xml
+.phpunit.result.cache
+.env
+.env.*
+public/hot
+public/storage
+storage/logs
+storage/framework/views
+storage/framework/cache
+storage/framework/sessions
+bootstrap/cache/*.php
+__pycache__
+Medical Background Music.mp3

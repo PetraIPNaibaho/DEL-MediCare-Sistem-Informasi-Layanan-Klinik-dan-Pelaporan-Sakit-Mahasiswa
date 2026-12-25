@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="clinicGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#059669" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <!-- Outer Ring -->
+  <circle cx="100" cy="100" r="92" fill="#ffffff" stroke="url(#clinicGrad)" stroke-width="6" filter="url(#softGlow)"/>
+  <circle cx="100" cy="100" r="82" fill="#ecfdf5"/>
+  <!-- Decorative Medical Rings -->
+  <circle cx="100" cy="100" r="74" fill="none" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <!-- Medical Cross -->
+  <path d="M84 46 h32 v34 h34 v32 h-34 v42 h-32 v-42 h-34 v-32 h34 z" fill="url(#clinicGrad)" rx="8"/>
+  <!-- Del Triangle Emblem inside Cross -->
+  <polygon points="100,74 114,98 86,98" fill="#ffffff" opacity="0.95"/>
+  <circle cx="100" cy="120" r="5" fill="#ffffff"/>
+  <circle cx="100" cy="134" r="3.5" fill="#ffffff"/>
+  <!-- Clinic Text Banner -->
+  <rect x="36" y="152" width="128" height="22" rx="11" fill="#065f46"/>
+  <text x="100" y="167" text-anchor="middle" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="9" font-weight="800" fill="#ffffff" letter-spacing="0.1em">KLINIK DEL</text>
+</svg>

@@ -1,0 +1,6 @@
+# Tulis ringkasan commit di baris pertama (contoh: feat: perbarui halaman login klinik)
+
+
+Co-authored-by: MargarethSitompul <margarethbungaran1@gmail.com>
+Co-authored-by: RospikaSiregar <rospikasarahsiregar@gmail.com>
+Co-authored-by: DianitaGinting <dianitaginting06@gmail.com>

@@ -1,0 +1,68 @@
+{
+    "version": 2,
+    "framework": null,
+    "outputDirectory": "public",
+    "functions": {
+        "api/index.php": {
+            "runtime": "vercel-php@0.8.0",
+            "maxDuration": 15,
+            "excludeFiles": "public/audio/**"
+        }
+    },
+    "routes": [
+        {
+            "src": "/audio/(.*)",
+            "headers": {
+                "Content-Type": "audio/mpeg",
+                "Cache-Control": "public, max-age=31536000, immutable"
+            },
+            "dest": "/public/audio/$1"
+        },
+        {
+            "src": "/build/(.*)",
+            "dest": "/public/build/$1"
+        },
+        {
+            "src": "/frontend/(.*)",
+            "dest": "/public/frontend/$1"
+        },
+        {
+            "src": "/images/(.*)",
+            "dest": "/public/images/$1"
+        },
+        {
+            "src": "/(css|js|images|img|audio|assets|favicon.ico)/(.*)",
+            "dest": "/public/$1/$2"
+        },
+        {
+            "src": "/favicon.ico",
+            "dest": "/public/favicon.ico"
+        },
+        {
+            "src": "/robots.txt",
+            "dest": "/public/robots.txt"
+        },
+        {
+            "src": "/(.*)",
+            "dest": "/api/index.php"
+        }
+    ],
+    "env": {
+        "APP_NAME": "DEL-MediCare",
+        "APP_ENV": "production",
+        "APP_DEBUG": "false",
+        "APP_URL": "https://del-medicare.my.id",
+        "APP_CONFIG_CACHE": "/tmp/config.php",
+        "APP_EVENTS_CACHE": "/tmp/events.php",
+        "APP_PACKAGES_CACHE": "/tmp/packages.php",
+        "APP_ROUTES_CACHE": "/tmp/routes.php",
+        "APP_SERVICES_CACHE": "/tmp/services.php",
+        "VIEW_COMPILED_PATH": "/tmp/storage/framework/views",
+        "CACHE_STORE": "array",
+        "CACHE_DRIVER": "array",
+        "LOG_CHANNEL": "stderr",
+        "SESSION_DRIVER": "cookie",
+        "SESSION_LIFETIME": "1440",
+        "SANCTUM_EXPIRATION": "1440"
+    }
+}
