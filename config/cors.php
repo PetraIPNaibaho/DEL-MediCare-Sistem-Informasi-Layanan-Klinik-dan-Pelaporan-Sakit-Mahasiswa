@@ -21,11 +21,11 @@ return [
 
     'allowed_origins' => array_values(array_filter(array_map('trim', explode(',', (string) env(
         'CORS_ALLOWED_ORIGINS',
-        'https://del-medicare.my.id,https://www.del-medicare.my.id,http://localhost:8000,http://127.0.0.1:8000'
+        'https://del-medicare.my.id,http://localhost:8000,http://127.0.0.1:8000'
     ))))),
 
     'allowed_origins_patterns' => [
-        '#^https://([a-z0-9-]+\.)?del-medicare\.my\.id$#',
+        '#^https://del-medicare\.my\.id$#',
         '#^https://[a-z0-9-]+\.vercel\.app$#',
     ],
 
