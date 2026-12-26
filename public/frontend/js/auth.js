@@ -220,22 +220,22 @@ const Auth = {
         <!-- ================================================================= -->
         <!-- LEFT PANEL (50%): Deep Violet-Indigo to Royal Blue Academic Hero  -->
         <!-- ================================================================= -->
-        <div class="ecourse-login-gradient relative w-full lg:w-1/2 min-h-[340px] sm:min-h-[400px] lg:min-h-screen flex items-center justify-center px-8 py-14 sm:px-14 lg:px-16 xl:px-24 overflow-hidden text-white">
-          <div class="relative z-10 w-full max-w-md space-y-5">
+        <div class="ecourse-login-gradient relative w-full lg:w-1/2 min-h-fit sm:min-h-[400px] lg:min-h-screen flex items-center justify-center px-5 pt-6 pb-10 sm:px-14 sm:py-14 lg:px-16 xl:px-24 rounded-b-3xl sm:rounded-none overflow-hidden text-white">
+          <div class="relative z-10 w-full max-w-md space-y-1.5 sm:space-y-5 text-center sm:text-left">
             <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-blue-100/85">
               MARTUHAN &middot; MARROHA &middot; MARBISUK
             </p>
 
             <div class="space-y-1.5">
-              <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+              <h1 class="text-2xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
                 DEL-MediCare
               </h1>
-              <p class="text-lg sm:text-xl font-semibold text-white/95">
+              <p class="hidden sm:block text-lg sm:text-xl font-semibold text-white/95">
                 Institut Teknologi Del
               </p>
             </div>
 
-            <p class="text-sm sm:text-[15px] text-blue-100/90 leading-relaxed max-w-md">
+            <p class="hidden sm:block text-sm sm:text-[15px] text-blue-100/90 leading-relaxed max-w-md">
               Sistem Informasi Layanan Klinik Pratama &amp; Pelaporan Sakit Mahasiswa kampus IT Del di Laguboti, Toba &mdash; Sumatera Utara.
             </p>
           </div>
@@ -244,16 +244,16 @@ const Auth = {
         <!-- ================================================================= -->
         <!-- RIGHT PANEL (50%): Clean White Centered Login Card (eCourse Style)-->
         <!-- ================================================================= -->
-        <div class="relative w-full lg:w-1/2 min-h-[calc(100vh-340px)] lg:min-h-screen flex flex-col justify-between bg-white px-6 py-10 sm:px-12 lg:px-16">
-          <div class="w-full max-w-[420px] mx-auto my-auto space-y-6">
+        <div class="relative z-10 -mt-5 sm:mt-0 w-full lg:w-1/2 flex-1 lg:min-h-screen flex flex-col justify-between bg-white rounded-t-3xl sm:rounded-none shadow-[0_-8px_24px_rgba(15,23,42,0.08)] sm:shadow-none px-5 pt-6 pb-12 sm:px-12 sm:py-10 lg:px-16">
+          <div class="w-full max-w-[420px] mx-auto my-auto space-y-5 sm:space-y-6">
 
             <!-- Institutional Header: Logo del + Institut Teknologi Del -->
             <div class="flex items-center justify-center gap-3 pb-1">
-              <div class="h-12 w-12 shrink-0 flex items-center justify-center">
+              <div class="h-10 w-10 sm:h-12 sm:w-12 shrink-0 flex items-center justify-center">
                 <img src="${PORTAL_ASSETS.logoDel}" alt="Logo Institut Teknologi Del" class="max-h-full max-w-full object-contain" onerror="this.src='/frontend/images/yayasan-del.png'">
               </div>
               <div class="text-left leading-tight">
-                <div class="text-lg sm:text-xl font-bold text-[#1E293B] tracking-tight">Institut Teknologi Del</div>
+                <div class="text-base sm:text-xl font-bold text-[#1E293B] tracking-tight">Institut Teknologi Del</div>
                 <div class="text-xs font-medium text-[#64748B]">MarTuhan, Marroha, Marbisuk</div>
               </div>
             </div>
@@ -264,29 +264,29 @@ const Auth = {
               <p class="text-xs sm:text-sm text-[#64748B]">Masuk ke portal DEL-MediCare Institut Teknologi Del</p>
             </div>
 
-            <!-- Clean Horizontal Role Selector Tabs (Active Blue Border #35539E) -->
+            <!-- Clean Horizontal Role Selector Tabs (3+2 Centered on Mobile, 5-Col Grid on Desktop) -->
             <div class="space-y-1.5">
               <label class="block text-xs font-medium text-[#64748B]">Peran Pengguna</label>
-              <div class="grid grid-cols-5 gap-1.5" id="role-selector-group">
-                <button type="button" onclick="window.Auth.selectRole('mahasiswa')" class="role-btn px-1 py-2 rounded-md border-2 border-[#35539E] bg-[#EEF2FB] text-[#35539E] font-semibold text-[10px] sm:text-[11px] transition flex flex-col items-center justify-center gap-1 min-w-0" data-role="mahasiswa">
-                  <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-[#35539E] shrink-0"></i>
-                  <span class="truncate">Mahasiswa</span>
+              <div class="flex flex-wrap justify-center gap-2 sm:grid sm:grid-cols-5 sm:gap-1.5" id="role-selector-group">
+                <button type="button" onclick="window.Auth.selectRole('mahasiswa')" class="role-btn w-[calc(33.333%-0.4rem)] sm:w-auto px-2 py-2.5 sm:px-1 sm:py-2 rounded-xl sm:rounded-md border-2 border-[#35539E] bg-[#EEF2FB] text-[#35539E] font-semibold text-xs sm:text-[11px] transition flex flex-col items-center justify-center gap-1.5 sm:gap-1 min-w-0" data-role="mahasiswa">
+                  <i data-lucide="graduation-cap" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#35539E] shrink-0"></i>
+                  <span class="leading-tight sm:truncate">Mahasiswa</span>
                 </button>
-                <button type="button" onclick="window.Auth.selectRole('driver')" class="role-btn px-1 py-2 rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-[10px] sm:text-[11px] transition flex flex-col items-center justify-center gap-1 min-w-0" data-role="driver">
-                  <i data-lucide="car" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-                  <span class="truncate">Driver</span>
+                <button type="button" onclick="window.Auth.selectRole('driver')" class="role-btn w-[calc(33.333%-0.4rem)] sm:w-auto px-2 py-2.5 sm:px-1 sm:py-2 rounded-xl sm:rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-xs sm:text-[11px] transition flex flex-col items-center justify-center gap-1.5 sm:gap-1 min-w-0" data-role="driver">
+                  <i data-lucide="car" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0"></i>
+                  <span class="leading-tight sm:truncate">Driver</span>
                 </button>
-                <button type="button" onclick="window.Auth.selectRole('klinik')" class="role-btn px-1 py-2 rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-[10px] sm:text-[11px] transition flex flex-col items-center justify-center gap-1 min-w-0" data-role="klinik">
-                  <i data-lucide="stethoscope" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-                  <span class="truncate">Klinik</span>
+                <button type="button" onclick="window.Auth.selectRole('klinik')" class="role-btn w-[calc(33.333%-0.4rem)] sm:w-auto px-2 py-2.5 sm:px-1 sm:py-2 rounded-xl sm:rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-xs sm:text-[11px] transition flex flex-col items-center justify-center gap-1.5 sm:gap-1 min-w-0" data-role="klinik">
+                  <i data-lucide="stethoscope" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0"></i>
+                  <span class="leading-tight sm:truncate">Klinik</span>
                 </button>
-                <button type="button" onclick="window.Auth.selectRole('keasramaan')" class="role-btn px-1 py-2 rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-[10px] sm:text-[11px] transition flex flex-col items-center justify-center gap-1 min-w-0" data-role="keasramaan">
-                  <i data-lucide="home" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-                  <span class="truncate">Keasramaan</span>
+                <button type="button" onclick="window.Auth.selectRole('keasramaan')" class="role-btn w-[calc(33.333%-0.4rem)] sm:w-auto px-2 py-2.5 sm:px-1 sm:py-2 rounded-xl sm:rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-xs sm:text-[11px] transition flex flex-col items-center justify-center gap-1.5 sm:gap-1 min-w-0" data-role="keasramaan">
+                  <i data-lucide="home" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0"></i>
+                  <span class="leading-tight sm:truncate">Keasramaan</span>
                 </button>
-                <button type="button" onclick="window.Auth.selectRole('dosen')" class="role-btn px-1 py-2 rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-[10px] sm:text-[11px] transition flex flex-col items-center justify-center gap-1 min-w-0" data-role="dosen">
-                  <i data-lucide="book-open" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-                  <span class="truncate">Dosen</span>
+                <button type="button" onclick="window.Auth.selectRole('dosen')" class="role-btn w-[calc(33.333%-0.4rem)] sm:w-auto px-2 py-2.5 sm:px-1 sm:py-2 rounded-xl sm:rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-xs sm:text-[11px] transition flex flex-col items-center justify-center gap-1.5 sm:gap-1 min-w-0" data-role="dosen">
+                  <i data-lucide="book-open" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0"></i>
+                  <span class="leading-tight sm:truncate">Dosen</span>
                 </button>
               </div>
               <input type="hidden" id="login-role" value="mahasiswa">
@@ -297,7 +297,7 @@ const Auth = {
               <div class="space-y-1.5">
                 <label id="username-label" for="login-username" class="block text-xs sm:text-sm font-medium text-[#1E293B]">Username atau NIM</label>
                 <input type="text" id="login-username" required autocomplete="username"
-                       class="w-full text-sm px-3.5 py-2.5 bg-white border border-[#CBD5E1] rounded-md text-[#1E293B] placeholder-slate-400 focus:border-[#35539E] focus:ring-2 focus:ring-[#35539E]/20 focus:outline-none transition"
+                       class="w-full text-sm px-3.5 py-3 sm:py-2.5 bg-white border border-[#CBD5E1] rounded-xl sm:rounded-md text-[#1E293B] placeholder-slate-400 focus:border-[#35539E] focus:ring-2 focus:ring-[#35539E]/20 focus:outline-none transition"
                        placeholder="Masukkan username atau NIM..." value="">
               </div>
 
@@ -305,7 +305,7 @@ const Auth = {
                 <label for="login-password" class="block text-xs sm:text-sm font-medium text-[#1E293B]">Kata Sandi</label>
                 <div class="relative">
                   <input type="password" id="login-password" required autocomplete="current-password"
-                         class="w-full text-sm pl-3.5 pr-10 py-2.5 bg-white border border-[#CBD5E1] rounded-md text-[#1E293B] placeholder-slate-400 focus:border-[#35539E] focus:ring-2 focus:ring-[#35539E]/20 focus:outline-none transition"
+                         class="w-full text-sm pl-3.5 pr-10 py-3 sm:py-2.5 bg-white border border-[#CBD5E1] rounded-xl sm:rounded-md text-[#1E293B] placeholder-slate-400 focus:border-[#35539E] focus:ring-2 focus:ring-[#35539E]/20 focus:outline-none transition"
                          placeholder="Masukkan kata sandi" value="">
                   <button type="button" onclick="window.Auth.togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-[#35539E] transition" title="Tampilkan sandi">
                     <i data-lucide="eye" id="password-toggle-icon" class="w-4 h-4"></i>
@@ -316,7 +316,7 @@ const Auth = {
               <!-- Tombol Masuk -->
               <div class="pt-1">
                 <button type="submit" id="login-submit-btn"
-                        class="w-full h-11 bg-[#35539E] hover:bg-[#2B468B] active:bg-[#243B73] text-white font-semibold text-sm rounded-md shadow-xs transition flex items-center justify-center gap-2">
+                        class="w-full py-3 sm:py-0 sm:h-11 bg-[#35539E] hover:bg-[#2B468B] active:bg-[#243B73] text-white font-semibold text-sm rounded-xl sm:rounded-md shadow-xs transition flex items-center justify-center gap-2">
                   <span>Masuk</span>
                 </button>
               </div>
@@ -325,7 +325,7 @@ const Auth = {
           </div>
 
           <!-- Footer Notice -->
-          <div class="text-center text-[11px] text-slate-400 pt-6">
+          <div class="text-center text-[11px] leading-relaxed text-slate-400 pt-8 pb-2 sm:pt-6 sm:pb-0">
             &copy; 2026 Institut Teknologi Del &mdash; DEL-MediCare | Klinik Pratama Yayasan Del
           </div>
         </div>
@@ -347,11 +347,11 @@ const Auth = {
       const icon = btn.querySelector('svg, i');
 
       if (isSelected) {
-        btn.className = 'role-btn px-1 py-2 rounded-md border-2 border-[#35539E] bg-[#EEF2FB] text-[#35539E] font-semibold text-[10px] sm:text-[11px] transition flex flex-col items-center justify-center gap-1 min-w-0';
-        if (icon) icon.setAttribute('class', 'w-3.5 h-3.5 text-[#35539E] shrink-0');
+        btn.className = 'role-btn w-[calc(33.333%-0.4rem)] sm:w-auto px-2 py-2.5 sm:px-1 sm:py-2 rounded-xl sm:rounded-md border-2 border-[#35539E] bg-[#EEF2FB] text-[#35539E] font-semibold text-xs sm:text-[11px] transition flex flex-col items-center justify-center gap-1.5 sm:gap-1 min-w-0';
+        if (icon) icon.setAttribute('class', 'w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#35539E] shrink-0');
       } else {
-        btn.className = 'role-btn px-1 py-2 rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-[10px] sm:text-[11px] transition flex flex-col items-center justify-center gap-1 min-w-0';
-        if (icon) icon.setAttribute('class', 'w-3.5 h-3.5 text-slate-400 shrink-0');
+        btn.className = 'role-btn w-[calc(33.333%-0.4rem)] sm:w-auto px-2 py-2.5 sm:px-1 sm:py-2 rounded-xl sm:rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#93B2E4] hover:text-[#35539E] font-medium text-xs sm:text-[11px] transition flex flex-col items-center justify-center gap-1.5 sm:gap-1 min-w-0';
+        if (icon) icon.setAttribute('class', 'w-4 h-4 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0');
       }
     });
 
