@@ -99,20 +99,17 @@ const DosenView = {
         <!-- 1. HEADER & AKSI -->
         <section class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/70 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative overflow-hidden">
           <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-teal-50/70 pointer-events-none"></div>
-          <div class="relative z-10 space-y-1.5">
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <div class="relative z-10">
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">
               Presensi &amp; Verifikasi Izin Sakit
             </h1>
-            <p class="text-sm text-slate-500 max-w-2xl">
-              Selamat Datang, ${this.escapeAttr(user.name || 'Dosen')} &mdash; Data izin sakit mahasiswa terhubung langsung dengan e-Surat resmi Klinik Pratama Yayasan Del.
-            </p>
           </div>
           <div class="relative z-10 flex flex-wrap items-center gap-2.5 shrink-0">
-            <button type="button" onclick="window.DosenView.syncAcademicAttendance()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-50 hover:bg-teal-100 text-[#0D9488] border border-teal-200 text-xs sm:text-sm font-bold rounded-xl transition">
+            <button type="button" onclick="window.DosenView.syncAcademicAttendance()" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-50 hover:bg-teal-100 text-[#0D9488] border border-teal-200 text-xs sm:text-sm font-bold rounded-xl transition">
               <i data-lucide="refresh-cw" class="w-4 h-4"></i>
               <span>Sinkron SiAkad</span>
             </button>
-            <button type="button" onclick="window.DosenView.exportAcademicData()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition">
+            <button type="button" onclick="window.DosenView.exportAcademicData()" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition">
               <i data-lucide="download" class="w-4 h-4"></i>
               <span>Ekspor CSV</span>
             </button>
@@ -242,7 +239,7 @@ const DosenView = {
                        class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-500/30 focus:outline-none transition">
               </div>
 
-              <button type="submit" class="w-full py-2.5 px-4 bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white text-sm font-bold rounded-xl shadow-sm transition inline-flex items-center justify-center gap-2">
+              <button type="submit" class="w-full min-h-[44px] py-2.5 px-4 bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white text-sm font-bold rounded-xl shadow-sm transition inline-flex items-center justify-center gap-2">
                 <i data-lucide="search" class="w-4 h-4"></i>
                 <span>Verifikasi Sekarang</span>
               </button>
@@ -328,15 +325,14 @@ const DosenView = {
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 class="text-2xl font-extrabold text-slate-900">Daftar Izin Sakit Mahasiswa</h2>
-            <p class="text-sm text-slate-500 mt-1">Daftar ketidakhadiran perkuliahan yang terhubung langsung dengan jadwal mengajar.</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button type="button" onclick="window.DosenView.syncAcademicAttendance()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-50 hover:bg-teal-100 text-[#0D9488] border border-teal-200 rounded-xl text-xs font-bold transition">
+            <button type="button" onclick="window.DosenView.syncAcademicAttendance()" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-50 hover:bg-teal-100 text-[#0D9488] border border-teal-200 rounded-xl text-xs font-bold transition">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
               <span>Sinkron SiAkad</span>
             </button>
-            <button type="button" onclick="window.DosenView.exportAcademicData()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
+            <button type="button" onclick="window.DosenView.exportAcademicData()" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
               <span>Ekspor CSV</span>
             </button>

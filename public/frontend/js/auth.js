@@ -137,7 +137,7 @@ const Auth = {
       if (authSection) {
         authSection.innerHTML = `
           <div class="relative">
-            <button type="button" id="user-profile-btn" onclick="window.Auth.toggleProfileDropdown()" class="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-xl hover:bg-slate-50 transition-colors focus:outline-none" title="${user.name} (${roleLabel})">
+            <button type="button" id="user-profile-btn" onclick="window.Auth.toggleProfileDropdown()" class="flex items-center gap-2 min-h-[44px] shrink-0 pl-1 pr-1.5 sm:pr-2 py-1 rounded-xl hover:bg-slate-50 transition-colors focus:outline-none" title="${user.name} (${roleLabel})">
               <span class="w-9 h-9 rounded-full bg-teal-50 border border-teal-200/70 text-[#0D9488] font-bold text-sm flex items-center justify-center shrink-0">
                 ${initials}
               </span>
@@ -215,7 +215,7 @@ const Auth = {
    */
   renderLoginForm() {
     return `
-      <div class="min-h-screen w-full flex flex-col lg:flex-row bg-white text-[#1E293B] animate-fade-in-up selection:bg-[#DCE5F7] selection:text-[#1E315E] relative overflow-x-hidden">
+      <div class="min-h-screen w-full flex flex-col lg:flex-row bg-white text-[#1E293B] selection:bg-[#DCE5F7] selection:text-[#1E315E] relative overflow-x-hidden">
 
         <!-- ================================================================= -->
         <!-- LEFT PANEL (50%): Deep Violet-Indigo to Royal Blue Academic Hero  -->

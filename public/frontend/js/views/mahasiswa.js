@@ -303,7 +303,7 @@ const MahasiswaView = {
                 <span class="font-bold tracking-wide font-mono">NIM: ${user.identifier || user.username || '-'}</span>
               </div>
 
-              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2.5">
+              <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight mb-2.5">
                 Halo, ${user.name || 'Mahasiswa'}
               </h1>
 
@@ -329,7 +329,7 @@ const MahasiswaView = {
             </div>
 
             <div class="relative z-10">
-              <button type="button" onclick="window.MahasiswaView.openRequestModal()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white text-teal-700 font-bold text-sm hover:bg-teal-50 active:scale-[0.98] transition-all shadow-md">
+              <button type="button" onclick="window.MahasiswaView.openRequestModal()" class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white text-teal-700 font-bold text-sm hover:bg-teal-50 active:scale-[0.98] transition-all shadow-md">
                 <i data-lucide="file-plus-2" class="w-4 h-4"></i>
                 <span>Buka Formulir</span>
               </button>
@@ -376,16 +376,11 @@ const MahasiswaView = {
             ${active ? `
               <div class="text-lg font-extrabold text-slate-900 mb-1 truncate leading-snug">${stats.status_label || active.status_label || 'Aktif'}</div>
               <p class="text-xs font-medium text-slate-500 flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                 <span>Sedang berlangsung</span>
               </p>
             ` : `
-              <div class="mb-1.5">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-sm font-bold">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                  Sehat / Siaga
-                </span>
-              </div>
+              <div class="text-2xl font-extrabold text-slate-900 mb-1">-</div>
               <p class="text-xs font-medium text-slate-500">Tidak ada kunjungan aktif</p>
             `}
           </div>
@@ -418,7 +413,7 @@ const MahasiswaView = {
               </div>
               ${active && statusInfo ? `
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 text-xs font-semibold">
-                  <span class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+                  <span class="w-2 h-2 rounded-full bg-teal-500"></span>
                   ${statusInfo.badge}
                 </span>
               ` : `
@@ -791,7 +786,7 @@ const MahasiswaView = {
         const cd = days > 0 ? `${days} Hari ${pad(hours)}:${pad(minutes)}:${pad(seconds)}` : `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
         currentContainer.innerHTML = `
           <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span>Masa Istirahat Aktif &bull; Sisa: <span class="font-mono">${cd}</span></span>
           </span>
         `;
@@ -840,7 +835,6 @@ const MahasiswaView = {
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 class="text-2xl font-extrabold text-slate-900">Antrean &amp; Pelacakan</h2>
-              <p class="text-sm text-slate-500 mt-1">Pantau nomor antrean klinik dan posisi armada penjemputan asrama secara langsung.</p>
             </div>
             <button type="button" onclick="window.MahasiswaView.openRequestModal()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 text-white font-semibold text-sm hover:bg-teal-700 transition-colors shadow-sm">
               <i data-lucide="plus" class="w-4 h-4"></i>
@@ -1006,7 +1000,6 @@ const MahasiswaView = {
       <div class="view-section space-y-6">
         <div>
           <h2 class="text-2xl font-extrabold text-slate-900">Riwayat Medis</h2>
-          <p class="text-sm text-slate-500 mt-1">Catatan pemeriksaan dan rekam medis mahasiswa di Klinik Pratama IT Del.</p>
         </div>
 
         ${items.length === 0 ? `
@@ -1081,7 +1074,6 @@ const MahasiswaView = {
       <div class="view-section space-y-6">
         <div>
           <h2 class="text-2xl font-extrabold text-slate-900">Arsip e-Surat Sakit</h2>
-          <p class="text-sm text-slate-500 mt-1">Dokumen keterangan sakit resmi terverifikasi oleh dokter Klinik Pratama IT Del.</p>
         </div>
 
         ${letters.length === 0 ? `
@@ -1105,7 +1097,7 @@ const MahasiswaView = {
                     <div class="text-xs text-slate-500">Diterbitkan: ${l.issued_at || l.tanggal_terbit || '-'}</div>
                   </div>
                   <span class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${(l.is_active || l.aktif) ? 'bg-teal-50 text-teal-800 border border-teal-200 flex items-center gap-1' : 'bg-slate-100 text-slate-600 border border-slate-200'}">
-                    ${(l.is_active || l.aktif) ? '<span class="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse"></span> Sedang Aktif' : 'Selesai Izin'}
+                    ${(l.is_active || l.aktif) ? '<span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Sedang Aktif' : 'Selesai Izin'}
                   </span>
                 </div>
 
@@ -1603,7 +1595,7 @@ const MahasiswaView = {
           </div>
           ${(letter.is_active || letter.aktif) ? `
             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/15 text-white border border-white/25 flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
               Masa Istirahat Aktif
             </span>
           ` : `

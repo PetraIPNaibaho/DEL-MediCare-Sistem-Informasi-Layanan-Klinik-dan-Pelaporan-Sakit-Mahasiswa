@@ -141,7 +141,7 @@ $logoKlinikDel     = asset('images/logo-klinik-del.png');
 
         <!-- Small Institutional Badge (Muncul di Tahap 2) -->
         <div id="splash-badge" class="splash-badge flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white/95 text-[10px] sm:text-[11px] font-bold tracking-wider mb-2.5 sm:mb-3">
-          <span class="w-2 h-2 rounded-full bg-sky-300 animate-pulse"></span>
+          <span class="w-2 h-2 rounded-full bg-sky-300"></span>
           <span>MARTUHAN &middot; MARROHA &middot; MARBISUK</span>
         </div>
 
@@ -173,45 +173,43 @@ $logoKlinikDel     = asset('images/logo-klinik-del.png');
   <!-- Toast Notification Container (Bottom-Right so it never overlaps header/logo) -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2.5rem)] sm:w-full pointer-events-none"></div>
 
-  <!-- Global Sticky Top Navbar (Modern Clean Medical Teal — Hidden on Login Screen) -->
-  <header id="global-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 hidden">
+  <!-- Global Sticky Top Navbar (Solid White, Anti-Flicker — Hidden on Login Screen) -->
+  <header id="global-header" class="sticky top-0 z-40 bg-white border-b border-slate-200 hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between py-3 gap-4 min-h-[68px]">
+      <div class="flex items-center justify-between h-16 gap-2 sm:gap-4">
 
         <!-- Left: Logo & Brand -->
-        <a href="#" onclick="window.App.navigateHome(event)" class="flex items-center gap-3 shrink-0 group" title="DEL-MediCare — Institut Teknologi Del">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-500 flex items-center justify-center shadow-sm text-white relative overflow-hidden group-hover:scale-105 transition-transform">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <a href="#" onclick="window.App.navigateHome(event)" class="flex items-center gap-2.5 sm:gap-3 shrink-0 group min-w-0" title="DEL-MediCare — Institut Teknologi Del">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-500 flex items-center justify-center shadow-sm text-white shrink-0 relative overflow-hidden">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               <path d="M12 8v8"/>
               <path d="M8 12h8"/>
             </svg>
           </div>
-          <div class="leading-tight">
-            <div class="flex items-center gap-1.5">
-              <span class="font-bold text-slate-900 tracking-tight text-base sm:text-lg">DEL-MediCare</span>
-            </div>
-            <p class="text-[11px] font-medium text-slate-500 tracking-wide">Institut Teknologi Del</p>
+          <div class="leading-tight min-w-0">
+            <span class="block font-bold text-slate-900 tracking-tight text-sm sm:text-lg whitespace-nowrap">DEL-MediCare</span>
+            <p class="text-[10px] sm:text-[11px] font-medium text-slate-500 tracking-wide whitespace-nowrap">Institut Teknologi Del</p>
           </div>
         </a>
 
-        <!-- Center: Desktop Pill Navigation Links (lg and above) -->
+        <!-- Center: Desktop Pill Navigation Links (STRICTLY lg and above) -->
         <nav id="role-nav" class="hidden lg:flex items-center gap-1 bg-slate-100/70 p-1 rounded-xl border border-slate-200/50 overflow-x-auto no-scrollbar" aria-label="Navigasi Utama">
           <!-- Dynamically injected per role -->
         </nav>
 
         <!-- Right: Notification Bell, Divider, User Profile Chip & Mobile Menu Toggle -->
-        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
 
           <!-- Notification Bell -->
           <div id="notif-wrapper" class="relative hidden">
-            <button type="button" id="notif-bell-btn" onclick="window.Notifications.toggleDropdown()" class="relative p-2.5 rounded-xl text-slate-500 hover:text-[#0D9488] hover:bg-teal-50/80 transition-colors" title="Notifikasi Klinik & Penjemputan" aria-label="Notifikasi">
+            <button type="button" id="notif-bell-btn" onclick="window.Notifications.toggleDropdown()" class="relative min-w-[40px] min-h-[40px] p-2 rounded-xl text-slate-500 hover:text-[#0D9488] hover:bg-teal-50/80 transition-colors flex items-center justify-center" title="Notifikasi Klinik & Penjemputan" aria-label="Notifikasi">
               <i data-lucide="bell" class="w-5 h-5"></i>
               <span id="notif-badge" class="hidden absolute top-1 right-1 min-w-[16px] h-4 px-1 bg-teal-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-white">0</span>
             </button>
 
             <!-- Popover Notifikasi -->
-            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white text-[#0F172A] rounded-2xl shadow-xl border border-slate-200 z-50 overflow-hidden">
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] sm:w-96 bg-white text-[#0F172A] rounded-2xl shadow-xl border border-slate-200 z-50 overflow-hidden">
               <div class="px-4 py-3 bg-white border-b border-slate-100 flex items-center justify-between">
                 <span class="font-bold text-sm text-[#0F172A]">Notifikasi</span>
                 <div class="flex items-center gap-2.5 text-slate-400">
@@ -241,7 +239,7 @@ $logoKlinikDel     = asset('images/logo-klinik-del.png');
           </div>
 
           <!-- Mobile Navigation Toggle (< lg) -->
-          <button type="button" id="mobile-menu-btn" onclick="window.App.toggleMobileMenu()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors" aria-label="Buka Menu Navigasi" title="Menu Navigasi">
+          <button type="button" id="mobile-menu-btn" onclick="window.App.toggleMobileMenu()" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 transition-colors" aria-label="Buka Menu Navigasi" title="Menu Navigasi">
             <i data-lucide="menu" id="mobile-menu-icon" class="w-5 h-5"></i>
           </button>
 
@@ -277,17 +275,17 @@ $logoKlinikDel     = asset('images/logo-klinik-del.png');
     </div>
   </main>
 
-  <!-- Footer (Hidden on Login Screen, Shown when Authenticated, Left-Aligned) -->
-  <footer id="global-footer" class="mt-auto border-t border-slate-200/80 bg-white/60 hidden">
+  <!-- Footer (Solid White, Hidden on Login Screen, Shown when Authenticated, Left-Aligned) -->
+  <footer id="global-footer" class="mt-auto border-t border-slate-200 bg-white hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 text-left">
-      <p class="text-xs sm:text-sm font-medium text-slate-500">
+      <p class="text-xs sm:text-sm font-medium text-slate-500 leading-relaxed">
         &copy; 2026 Institut Teknologi Del &mdash; <span class="text-slate-700 font-semibold">DEL-MediCare</span> | Klinik Pratama Yayasan Del
       </p>
     </div>
   </footer>
 
   <!-- MODAL CONTAINER (For Forms, Popups, Details, etc.) -->
-  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-3 sm:p-4">
     <div id="modal-box" class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-scale-up border border-slate-200/80">
       <!-- Modal Content Dynamic -->
     </div>

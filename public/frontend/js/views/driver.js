@@ -43,13 +43,13 @@ const DriverView = {
         return {
           label: 'Semua Naik Armada',
           badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-          dotClass: 'bg-emerald-500 animate-pulse'
+          dotClass: 'bg-emerald-500'
         };
       }
       return {
         label: 'Menjemput Mahasiswa',
         badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
-        dotClass: 'bg-amber-500 animate-pulse'
+        dotClass: 'bg-amber-500'
       };
     }
 
@@ -65,7 +65,7 @@ const DriverView = {
       return {
         label: 'Mengantar Pulang',
         badgeClass: 'bg-sky-50 text-sky-800 border-sky-200',
-        dotClass: 'bg-sky-500 animate-pulse'
+        dotClass: 'bg-sky-500'
       };
     }
 
@@ -201,7 +201,7 @@ const DriverView = {
         <section class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/70 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden">
           <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-teal-50/70 pointer-events-none"></div>
           <div class="relative z-10 space-y-1.5">
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">
               ${activeBatch ? `Operasional Armada Medis &mdash; ${activeBatch.label}` : 'Operasional Armada Medis'}
             </h1>
             <p class="text-sm text-slate-500 max-w-2xl">
@@ -210,7 +210,7 @@ const DriverView = {
           </div>
           <div class="relative z-10 shrink-0">
             <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold border ${activeBatch ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">
-              <span class="w-2 h-2 rounded-full ${activeBatch ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'}"></span>
+              <span class="w-2 h-2 rounded-full ${activeBatch ? 'bg-amber-500' : 'bg-emerald-500'}"></span>
               ${activeBatch ? 'Bertugas' : 'Siaga'}
             </span>
           </div>

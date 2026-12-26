@@ -175,7 +175,7 @@ const KlinikView = {
     const group = this.normalizeQueueStatus(item?.status);
     if (group === 'IN_EXAMINATION') {
       return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
         Sedang Diperiksa
       </span>`;
     }
@@ -270,13 +270,10 @@ const KlinikView = {
         <!-- 1. HEADER POLIKLINIK -->
         <section class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/70 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden">
           <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-teal-50/70 pointer-events-none"></div>
-          <div class="relative z-10 space-y-1.5">
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Poliklinik &amp; Triase Pasien</h1>
-            <p class="text-sm text-slate-500 max-w-2xl">
-              ${this.escapeAttr(doctor.name || 'Tenaga Medis')} &mdash; Kelola antrean pasien, pemanggilan ruang periksa, dan penerbitan e-Surat Sakit digital.
-            </p>
+          <div class="relative z-10">
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">Poliklinik &amp; Triase Pasien</h1>
           </div>
-          <button type="button" onclick="window.App.switchTab('queue')" class="relative z-10 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold rounded-xl shadow-sm transition shrink-0 self-start sm:self-auto">
+          <button type="button" onclick="window.App.switchTab('queue')" class="relative z-10 min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold rounded-xl shadow-sm transition shrink-0 self-start sm:self-auto">
             <i data-lucide="users" class="w-4 h-4"></i>
             <span>Buka Antrean</span>
           </button>

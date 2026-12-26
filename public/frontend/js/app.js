@@ -87,7 +87,7 @@ const App = {
 
     if (globalHeader) globalHeader.classList.remove('hidden');
     if (globalFooter) globalFooter.classList.remove('hidden');
-    if (mainContent) mainContent.className = 'flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8';
+    if (mainContent) mainContent.className = 'flex-1 max-w-7xl w-full mx-auto px-4 py-5 pb-12 sm:px-6 lg:px-8 sm:py-8';
     document.body.className = 'bg-[#F4F8FA] text-[#0F172A] min-h-screen flex flex-col font-sans antialiased overflow-x-hidden selection:bg-teal-100 selection:text-teal-900';
     if (appView) appView.className = 'w-full';
 
@@ -193,7 +193,7 @@ const App = {
           : 'text-slate-600 hover:bg-slate-50 font-medium';
         const badgeCount = Number(item.badge || 0);
         return `
-          <button type="button" onclick="window.App.switchTab('${item.id}')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition text-left ${activeClass}">
+          <button type="button" onclick="window.App.switchTab('${item.id}')" class="w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition text-left ${activeClass}">
             <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
             <span>${item.label}</span>
             <span data-nav-badge-mobile="${item.id}" class="${badgeCount > 0 ? '' : 'hidden '}ml-auto min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold inline-flex items-center justify-center bg-[#0D9488] text-white">${badgeCount}</span>
@@ -203,7 +203,7 @@ const App = {
     };
 
     if (roleNav) {
-      roleNav.classList.remove('hidden');
+      // Keep `hidden lg:flex` intact so desktop pill nav never leaks on mobile screens
       roleNav.innerHTML = renderDesktopButtons();
       if (window.lucide) window.lucide.createIcons({ root: roleNav });
     }
@@ -277,7 +277,7 @@ const App = {
     const mainContent = document.getElementById('main-content');
     if (globalHeader) globalHeader.classList.remove('hidden');
     if (globalFooter) globalFooter.classList.remove('hidden');
-    if (mainContent) mainContent.className = 'flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8';
+    if (mainContent) mainContent.className = 'flex-1 max-w-7xl w-full mx-auto px-4 py-5 pb-12 sm:px-6 lg:px-8 sm:py-8';
     document.body.className = 'bg-[#F4F8FA] text-[#0F172A] min-h-screen flex flex-col font-sans antialiased overflow-x-hidden selection:bg-teal-100 selection:text-teal-900';
     const appView = document.getElementById('app-view');
     PublicVerifyView.render(appView);
