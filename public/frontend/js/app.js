@@ -71,8 +71,8 @@ const App = {
       this.closeMobileMenu();
       if (globalHeader) globalHeader.classList.add('hidden');
       if (globalFooter) globalFooter.classList.add('hidden');
-      if (mainContent) mainContent.className = 'flex-1 w-full p-0 min-h-screen bg-[#F8FAFC] flex flex-col';
-      document.body.className = 'bg-[#F8FAFC] text-[#0F172A] min-h-screen flex flex-col font-sans antialiased overflow-x-hidden relative selection:bg-emerald-100 selection:text-emerald-900';
+      if (mainContent) mainContent.className = 'flex-1 w-full p-0 min-h-screen bg-[#EEF2F6] flex flex-col';
+      document.body.className = 'bg-[#EEF2F6] text-[#0F172A] min-h-screen flex flex-col font-sans antialiased overflow-x-hidden relative selection:bg-emerald-100 selection:text-emerald-900';
       if (roleNav) {
         roleNav.classList.add('hidden');
         roleNav.innerHTML = '';

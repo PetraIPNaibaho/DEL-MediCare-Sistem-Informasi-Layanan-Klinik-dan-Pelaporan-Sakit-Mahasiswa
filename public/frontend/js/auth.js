@@ -215,36 +215,27 @@ const Auth = {
    */
   renderLoginForm() {
     return `
-      <div class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 bg-[#F8FAFC] text-[#0F172A] relative overflow-x-hidden selection:bg-emerald-100 selection:text-emerald-900">
+      <div class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 bg-[#EEF2F6] text-[#0F172A] relative overflow-x-hidden selection:bg-emerald-100 selection:text-emerald-900">
 
         <!-- ================================================================= -->
         <!-- LEFT PANEL: Visual Gedung Klinik Pratama Yayasan Del              -->
         <!-- ================================================================= -->
-        <div class="relative w-full h-44 sm:h-56 lg:h-auto lg:min-h-screen overflow-hidden rounded-b-3xl lg:rounded-none flex flex-col justify-between p-5 sm:p-6 lg:p-10 xl:p-12 bg-slate-200">
-          <!-- Background Photo -->
+        <div class="relative w-full h-44 sm:h-56 lg:h-auto lg:min-h-screen overflow-hidden rounded-b-3xl lg:rounded-none flex flex-col justify-end p-5 sm:p-6 lg:p-10 xl:p-12 bg-slate-800">
+          <!-- Background Photo (Clear, Natural, Sharp) -->
           <img src="${PORTAL_ASSETS.bgKlinik}" alt="Gedung Klinik Pratama Yayasan Del" class="absolute inset-0 w-full h-full object-cover" onerror="this.src='/frontend/images/bg-klinik-del.jpg'">
 
-          <!-- Subtle Gradient Overlays (Solid, Anti-Flicker, No Blur) -->
-          <div class="absolute inset-0 bg-gradient-to-b from-slate-900/25 via-transparent to-transparent pointer-events-none"></div>
-          <div class="hidden lg:block absolute inset-0 bg-gradient-to-t from-white via-white/90 via-40% to-transparent pointer-events-none"></div>
-          <div class="lg:hidden absolute inset-0 bg-gradient-to-t from-slate-900/35 to-transparent pointer-events-none"></div>
-
-          <!-- Top-Left Clinic Badge -->
-          <div class="relative z-10">
-            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/80 shadow-sm text-xs font-bold text-[#0F172A]">
-              <span class="w-2 h-2 rounded-full bg-[#2F7D57]"></span>
-              <span>Klinik Pratama Yayasan Del</span>
-            </span>
-          </div>
+          <!-- Subtle Bottom Dark Gradient Only (No White Washout, No Blur) -->
+          <div class="hidden lg:block absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-slate-900/80 via-slate-900/40 to-transparent pointer-events-none"></div>
+          <div class="lg:hidden absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-slate-900/35 to-transparent pointer-events-none"></div>
 
           <!-- Bottom Headline & 2 Compact Info Cards (Desktop) -->
           <div class="hidden lg:flex flex-col gap-5 relative z-10 max-w-xl">
-            <h1 class="text-3xl xl:text-4xl font-extrabold text-[#0F172A] leading-tight tracking-tight">
+            <h1 class="text-3xl xl:text-4xl font-extrabold text-white drop-shadow-sm leading-tight tracking-tight">
               Akses Layanan Kesehatan Kampus Jadi Lebih Mudah &amp; Cepat
             </h1>
 
             <div class="grid grid-cols-2 gap-4">
-              <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-soft flex items-start gap-3">
+              <div class="bg-white/95 rounded-xl p-4 border border-slate-200/80 shadow-md flex items-start gap-3">
                 <div class="w-9 h-9 rounded-lg bg-[#ECFDF5] text-[#2F7D57] flex items-center justify-center shrink-0">
                   <i data-lucide="map-pin" class="w-4 h-4"></i>
                 </div>
@@ -256,7 +247,7 @@ const Auth = {
                 </div>
               </div>
 
-              <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-soft flex items-start gap-3">
+              <div class="bg-white/95 rounded-xl p-4 border border-slate-200/80 shadow-md flex items-start gap-3">
                 <div class="w-9 h-9 rounded-lg bg-[#ECFDF5] text-[#2F7D57] flex items-center justify-center shrink-0">
                   <i data-lucide="ambulance" class="w-4 h-4"></i>
                 </div>
@@ -274,7 +265,7 @@ const Auth = {
         <!-- ================================================================= -->
         <!-- RIGHT PANEL: Portal Masuk Terpadu                                 -->
         <!-- ================================================================= -->
-        <div class="relative flex flex-col justify-between bg-[#F8FAFC] px-4 pt-5 pb-12 sm:px-8 sm:py-8 lg:px-10 xl:px-14 lg:min-h-screen">
+        <div class="relative flex flex-col justify-between bg-[#EEF2F6] px-4 pt-5 pb-12 sm:px-8 sm:py-8 lg:px-10 xl:px-14 lg:min-h-screen">
 
           <!-- Top Branding Strip (Right-aligned on desktop, centered on mobile) -->
           <div class="flex items-center justify-center lg:justify-end gap-2.5 sm:gap-3">
@@ -284,12 +275,12 @@ const Auth = {
             </div>
             <div class="text-left leading-tight">
               <div class="text-sm sm:text-base font-bold text-[#0F172A] tracking-tight">Institut Teknologi Del</div>
-              <div class="text-[11px] font-medium text-slate-500">DEL-MediCare &bull; Layanan Kesehatan Kampus</div>
+              <div class="text-[11px] font-medium text-slate-600">DEL-MediCare &bull; Layanan Kesehatan Kampus</div>
             </div>
           </div>
 
           <!-- Centered Login Card -->
-          <div class="bg-white rounded-3xl shadow-soft border border-slate-200/80 p-6 sm:p-8 max-w-[472px] w-full mx-auto my-5 lg:my-auto space-y-5">
+          <div class="bg-white rounded-3xl shadow-lg border border-slate-200/80 p-6 sm:p-8 max-w-[472px] w-full mx-auto my-5 lg:my-auto space-y-5">
             <div>
               <h2 class="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">Portal Masuk Terpadu</h2>
               <p class="text-xs sm:text-sm text-slate-500 mt-1">Silakan pilih peran dan masukkan akun Anda.</p>
@@ -332,7 +323,7 @@ const Auth = {
                     <i data-lucide="user" class="w-4 h-4"></i>
                   </span>
                   <input type="text" id="login-username" required autocomplete="username"
-                         class="w-full text-sm pl-10 pr-3.5 py-3 bg-white border border-slate-200 rounded-xl text-[#0F172A] placeholder-slate-400 focus:border-[#2F7D57] focus:ring-2 focus:ring-[#2F7D57]/20 focus:outline-none transition"
+                         class="w-full text-sm pl-10 pr-3.5 py-3 bg-white border border-slate-300 rounded-xl text-[#0F172A] placeholder-slate-400 focus:border-[#4A926B] focus:ring-2 focus:ring-[#4A926B]/25 focus:outline-none transition"
                          placeholder="Masukkan username atau NIM..." value="">
                 </div>
               </div>
@@ -344,7 +335,7 @@ const Auth = {
                     <i data-lucide="lock" class="w-4 h-4"></i>
                   </span>
                   <input type="password" id="login-password" required autocomplete="current-password"
-                         class="w-full text-sm pl-10 pr-10 py-3 bg-white border border-slate-200 rounded-xl text-[#0F172A] placeholder-slate-400 focus:border-[#2F7D57] focus:ring-2 focus:ring-[#2F7D57]/20 focus:outline-none transition"
+                         class="w-full text-sm pl-10 pr-10 py-3 bg-white border border-slate-300 rounded-xl text-[#0F172A] placeholder-slate-400 focus:border-[#4A926B] focus:ring-2 focus:ring-[#4A926B]/25 focus:outline-none transition"
                          placeholder="Masukkan kata sandi" value="">
                   <button type="button" onclick="window.Auth.togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-[#2F7D57] transition" title="Tampilkan sandi">
                     <i data-lucide="eye" id="password-toggle-icon" class="w-4 h-4"></i>
@@ -375,7 +366,7 @@ const Auth = {
           </div>
 
           <!-- Footer Notice -->
-          <div class="text-center text-[11px] leading-relaxed text-slate-400 pt-4">
+          <div class="text-center text-[11px] leading-relaxed text-slate-500 pt-4">
             &copy; 2026 Institut Teknologi Del &bull; Klinik Pratama Yayasan Del
           </div>
         </div>
