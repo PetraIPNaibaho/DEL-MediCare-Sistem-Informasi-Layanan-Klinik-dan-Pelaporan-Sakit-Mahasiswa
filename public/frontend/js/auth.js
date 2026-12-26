@@ -130,32 +130,39 @@ const Auth = {
 
       const roleLabel = this.getRoleDisplayName(user.role);
       const initials = this.getInitials(user.name);
+      const subtitleText = user.role === 'driver' && (user.identifier || user.username)
+        ? `${roleLabel} &bull; ${user.identifier || user.username}`
+        : `DEL-MediCare &bull; ${roleLabel}`;
 
       if (authSection) {
         authSection.innerHTML = `
           <div class="relative">
-            <button type="button" id="user-profile-btn" onclick="window.Auth.toggleProfileDropdown()" class="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full hover:bg-white/15 transition focus:outline-none" title="${user.name} (${roleLabel})">
-              <span class="w-8 h-8 rounded-full bg-[#E8EEF9] text-[#35539E] font-bold text-xs flex items-center justify-center shadow-2xs ring-2 ring-white/30">
+            <button type="button" id="user-profile-btn" onclick="window.Auth.toggleProfileDropdown()" class="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-xl hover:bg-slate-50 transition-colors focus:outline-none" title="${user.name} (${roleLabel})">
+              <span class="w-9 h-9 rounded-full bg-teal-50 border border-teal-200/70 text-[#0D9488] font-bold text-sm flex items-center justify-center shrink-0">
                 ${initials}
               </span>
-              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-white/85"></i>
+              <span class="hidden md:block text-left leading-tight">
+                <span class="block text-xs font-bold text-slate-800 max-w-[140px] truncate">${user.name}</span>
+                <span class="block text-[11px] font-medium text-slate-500">${subtitleText}</span>
+              </span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
             </button>
 
-            <div id="user-profile-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-white text-[#1E293B] rounded-lg shadow-xl border border-slate-200 z-50 overflow-hidden">
-              <div class="px-4 py-3 bg-[#F4F6F9] border-b border-slate-200">
+            <div id="user-profile-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-white text-[#0F172A] rounded-2xl shadow-xl border border-slate-200 z-50 overflow-hidden">
+              <div class="px-4 py-3 bg-slate-50 border-b border-slate-100">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-[#1E293B] truncate">${user.name}</span>
-                  <span class="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded bg-[#EEF2FB] text-[#35539E] border border-[#DCE5F7] shrink-0">${roleLabel}</span>
+                  <span class="text-xs font-bold text-[#0F172A] truncate">${user.name}</span>
+                  <span class="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-teal-50 text-[#0D9488] border border-teal-200/70 shrink-0">${roleLabel}</span>
                 </div>
                 <div class="text-[11px] text-[#64748B] font-mono mt-0.5">${user.identifier || user.username}</div>
               </div>
               <div class="py-1.5 text-xs">
-                <button type="button" onclick="window.Auth.toggleProfileDropdown(); window.App.openContactModal();" class="w-full px-4 py-2 text-left text-slate-700 hover:bg-[#F4F6F9] hover:text-[#35539E] flex items-center gap-2.5 transition">
-                  <i data-lucide="phone-call" class="w-4 h-4 text-[#35539E]"></i>
+                <button type="button" onclick="window.Auth.toggleProfileDropdown(); window.App.openContactModal();" class="w-full px-4 py-2 text-left text-slate-700 hover:bg-teal-50/70 hover:text-[#0D9488] flex items-center gap-2.5 transition">
+                  <i data-lucide="phone-call" class="w-4 h-4 text-[#0D9488]"></i>
                   <span>Kontak &amp; Lokasi Klinik</span>
                 </button>
-                <button type="button" onclick="window.Auth.toggleProfileDropdown(); window.App.showPublicVerifyPrompt();" class="w-full px-4 py-2 text-left text-slate-700 hover:bg-[#F4F6F9] hover:text-[#35539E] flex items-center gap-2.5 transition">
-                  <i data-lucide="shield-check" class="w-4 h-4 text-[#35539E]"></i>
+                <button type="button" onclick="window.Auth.toggleProfileDropdown(); window.App.showPublicVerifyPrompt();" class="w-full px-4 py-2 text-left text-slate-700 hover:bg-teal-50/70 hover:text-[#0D9488] flex items-center gap-2.5 transition">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-[#0D9488]"></i>
                   <span>Cek Keaslian e-Surat</span>
                 </button>
                 <div class="my-1 border-t border-slate-100"></div>
@@ -173,15 +180,15 @@ const Auth = {
       if (mobileUserBadge) {
         mobileUserBadge.innerHTML = `
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-8 h-8 rounded-full bg-white text-[#35539E] font-bold text-xs flex items-center justify-center shrink-0">${initials}</span>
+            <span class="w-9 h-9 rounded-full bg-teal-50 border border-teal-200/70 text-[#0D9488] font-bold text-xs flex items-center justify-center shrink-0">${initials}</span>
             <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">
-                ${user.name} <span class="text-blue-200 font-normal">&bull;</span> <span class="text-sky-200 font-semibold">${roleLabel}</span>
+              <div class="text-xs font-bold text-slate-900 truncate">
+                ${user.name} <span class="text-slate-300 font-normal">&bull;</span> <span class="text-[#0D9488] font-semibold">${roleLabel}</span>
               </div>
-              <div class="text-[10px] text-blue-100/80 font-mono">${user.identifier || user.username}</div>
+              <div class="text-[10px] text-slate-500 font-mono">${user.identifier || user.username}</div>
             </div>
           </div>
-          <button type="button" onclick="window.Auth.logout()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-rose-500 text-white border border-white/20 text-[11px] font-semibold flex items-center gap-1 shrink-0 transition">
+          <button type="button" onclick="window.Auth.logout()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-semibold flex items-center gap-1 shrink-0 transition">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
             <span>Keluar</span>
           </button>
@@ -193,7 +200,7 @@ const Auth = {
       if (mobileMenuBtn) mobileMenuBtn.classList.add('hidden');
       if (authSection) {
         authSection.innerHTML = `
-          <button type="button" onclick="window.App.setView('login')" class="px-4 py-1.5 bg-white hover:bg-[#EEF2FB] text-[#35539E] text-xs font-semibold rounded-md shadow-2xs transition flex items-center gap-1.5">
+          <button type="button" onclick="window.App.setView('login')" class="px-4 py-2 bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5">
             <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
             <span>Masuk</span>
           </button>

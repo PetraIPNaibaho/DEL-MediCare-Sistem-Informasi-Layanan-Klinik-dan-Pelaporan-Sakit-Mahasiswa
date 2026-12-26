@@ -87,8 +87,8 @@ const App = {
 
     if (globalHeader) globalHeader.classList.remove('hidden');
     if (globalFooter) globalFooter.classList.remove('hidden');
-    if (mainContent) mainContent.className = 'flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 max-w-[1360px] mx-auto';
-    document.body.className = 'bg-[#F4F6F9] text-[#1E293B] min-h-screen flex flex-col font-sans antialiased overflow-x-hidden selection:bg-[#DCE5F7] selection:text-[#1E315E]';
+    if (mainContent) mainContent.className = 'flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8';
+    document.body.className = 'bg-[#F4F8FA] text-[#0F172A] min-h-screen flex flex-col font-sans antialiased overflow-x-hidden selection:bg-teal-100 selection:text-teal-900';
     if (appView) appView.className = 'w-full';
 
     const user = Auth.getUser();
@@ -165,49 +165,41 @@ const App = {
       this.activeTab = items[0].id;
     }
 
-    const showContact = role === Config.ROLES.MAHASISWA;
-
     const renderDesktopButtons = () => {
-      const roleButtons = items.map(item => {
+      return items.map(item => {
         const isActive = this.activeTab === item.id;
+        const activeClass = isActive
+          ? 'bg-white text-[#0D9488] shadow-sm font-semibold'
+          : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 font-medium';
+        const badgeCount = Number(item.badge || 0);
+        const badgeClass = isActive
+          ? 'bg-teal-50 text-[#0D9488]'
+          : 'bg-[#0D9488] text-white';
         return `
-          <button type="button" onclick="window.App.switchTab('${item.id}')" class="ecourse-nav-link ${isActive ? 'active' : ''}">
+          <button type="button" onclick="window.App.switchTab('${item.id}')" class="px-4 py-2 rounded-lg text-sm transition-all duration-200 flex items-center gap-2 whitespace-nowrap ${activeClass}">
+            <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
             <span>${item.label}</span>
+            <span data-nav-badge="${item.id}" class="${badgeCount > 0 ? '' : 'hidden '}ml-0.5 min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold inline-flex items-center justify-center ${badgeClass}">${badgeCount}</span>
           </button>
         `;
       }).join('');
-
-      const staticLinks = showContact ? `
-        <button type="button" onclick="window.App.openContactModal()" class="ecourse-nav-link">
-          <span>Kontak</span>
-        </button>
-      ` : '';
-
-      return roleButtons + staticLinks;
     };
 
     const renderMobileButtons = () => {
-      const roleButtons = items.map(item => {
+      return items.map(item => {
         const isActive = this.activeTab === item.id;
         const activeClass = isActive
-          ? 'bg-white text-[#35539E] border-white font-semibold shadow-xs'
-          : 'bg-white/10 text-white/95 border-white/15 hover:bg-white/20 font-medium';
+          ? 'bg-teal-50 text-[#0D9488] font-semibold'
+          : 'text-slate-600 hover:bg-slate-50 font-medium';
+        const badgeCount = Number(item.badge || 0);
         return `
-          <button type="button" onclick="window.App.switchTab('${item.id}')" class="px-3.5 py-2.5 rounded-lg border transition flex items-center gap-2 text-xs text-left ${activeClass}">
+          <button type="button" onclick="window.App.switchTab('${item.id}')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition text-left ${activeClass}">
             <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
             <span>${item.label}</span>
+            <span data-nav-badge-mobile="${item.id}" class="${badgeCount > 0 ? '' : 'hidden '}ml-auto min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold inline-flex items-center justify-center bg-[#0D9488] text-white">${badgeCount}</span>
           </button>
         `;
       }).join('');
-
-      const staticMobile = showContact ? `
-        <button type="button" onclick="window.App.closeMobileMenu(); window.App.openContactModal();" class="px-3.5 py-2.5 rounded-lg border border-white/15 bg-white/10 text-white/95 hover:bg-white/20 transition flex items-center gap-2 text-xs font-medium text-left">
-          <i data-lucide="phone-call" class="w-4 h-4 shrink-0"></i>
-          <span>Kontak</span>
-        </button>
-      ` : '';
-
-      return roleButtons + staticMobile;
     };
 
     if (roleNav) {
@@ -220,6 +212,24 @@ const App = {
       mobileNav.innerHTML = renderMobileButtons();
       if (window.lucide) window.lucide.createIcons({ root: mobileNav });
     }
+  },
+
+  updateNavBadges(badgeMap = {}) {
+    Object.entries(badgeMap).forEach(([tabId, rawCount]) => {
+      const count = Number(rawCount || 0);
+      const desktopBadge = document.querySelector(`[data-nav-badge="${tabId}"]`);
+      if (desktopBadge) {
+        desktopBadge.textContent = String(count);
+        if (count > 0) desktopBadge.classList.remove('hidden');
+        else desktopBadge.classList.add('hidden');
+      }
+      const mobileBadge = document.querySelector(`[data-nav-badge-mobile="${tabId}"]`);
+      if (mobileBadge) {
+        mobileBadge.textContent = String(count);
+        if (count > 0) mobileBadge.classList.remove('hidden');
+        else mobileBadge.classList.add('hidden');
+      }
+    });
   },
 
   switchTab(tabId) {
@@ -267,8 +277,8 @@ const App = {
     const mainContent = document.getElementById('main-content');
     if (globalHeader) globalHeader.classList.remove('hidden');
     if (globalFooter) globalFooter.classList.remove('hidden');
-    if (mainContent) mainContent.className = 'flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 max-w-[1360px] mx-auto';
-    document.body.className = 'bg-[#F4F6F9] text-[#1E293B] min-h-screen flex flex-col font-sans antialiased overflow-x-hidden';
+    if (mainContent) mainContent.className = 'flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8';
+    document.body.className = 'bg-[#F4F8FA] text-[#0F172A] min-h-screen flex flex-col font-sans antialiased overflow-x-hidden selection:bg-teal-100 selection:text-teal-900';
     const appView = document.getElementById('app-view');
     PublicVerifyView.render(appView);
   },
@@ -278,7 +288,7 @@ const App = {
     const modalBox = document.getElementById('modal-box');
     if (!modalBackdrop || !modalBox || !window.ECourseUI) return;
 
-    modalBox.className = 'bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-scale-up border border-[#E2E8F0]';
+    modalBox.className = 'bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-scale-up border border-slate-200/80';
     modalBox.innerHTML = ECourseUI.renderContactModalContent();
     modalBackdrop.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons({ root: modalBox });

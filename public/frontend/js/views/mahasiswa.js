@@ -45,10 +45,15 @@ const MahasiswaView = {
   ],
 
   PICKUP_LOCATIONS: [
-    'Asrama Putra (Rusun 1 / Rusun 2 / Blok B)',
-    'Asrama Putri (PN / Silo / Kana / Mamre)',
-    'Gedung Kuliah (GD 5 / GD 7 / GD 9)',
-    'Perpustakaan / Kantin / Audit',
+    'Asrama Putra Blok A',
+    'Asrama Putra Blok B',
+    'Asrama Putri Silo',
+    'Asrama Putri Kapernaum',
+    'Asrama Putri Ruth',
+    'Asrama Antiokhia',
+    'Asrama Rusunawa',
+    'Asrama Nazareth',
+    'Asrama Betania',
     'Lainnya'
   ],
 
@@ -61,7 +66,7 @@ const MahasiswaView = {
     if (!isSilent) {
       container.innerHTML = `
         <div class="flex items-center justify-center min-h-[300px]">
-          <div class="w-8 h-8 border-4 border-[#35539E] border-t-transparent rounded-full animate-spin"></div>
+          <div class="w-8 h-8 border-4 border-[#0D9488] border-t-transparent rounded-full animate-spin"></div>
         </div>
       `;
     }
@@ -75,17 +80,21 @@ const MahasiswaView = {
         await this.renderHistory(container);
       } else if (tab === 'letters') {
         await this.renderLetters(container);
+      } else if (tab === 'kontak') {
+        this.renderKontak(container);
       }
     } catch (err) {
       if (!window.Auth?.isLoggedIn() || err.message === 'Unauthorized') {
         return;
       }
       container.innerHTML = `
-        <div class="bg-white border border-rose-200 rounded-2xl p-6 text-center max-w-lg mx-auto shadow-xs">
-          <i data-lucide="alert-circle" class="w-10 h-10 text-rose-500 mx-auto mb-2"></i>
-          <h3 class="text-sm font-bold text-slate-900">Gagal Memuat Data Mahasiswa</h3>
-          <p class="text-xs text-slate-600 mt-1 mb-4">${err.message}</p>
-          <button onclick="window.MahasiswaView.render(document.getElementById('app-view'), '${tab}')" class="px-5 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-semibold hover:bg-emerald-700 transition">Coba Lagi</button>
+        <div class="bg-white border border-rose-200 rounded-3xl p-8 text-center max-w-lg mx-auto shadow-soft">
+          <div class="w-14 h-14 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="alert-circle" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">Gagal Memuat Data Mahasiswa</h3>
+          <p class="text-xs text-slate-600 mt-1 mb-5">${err.message}</p>
+          <button onclick="window.MahasiswaView.render(document.getElementById('app-view'), '${tab}')" class="px-5 py-2.5 bg-teal-600 text-white rounded-xl text-xs font-bold hover:bg-teal-700 transition">Coba Lagi</button>
         </div>
       `;
       if (window.lucide) window.lucide.createIcons({ root: container });
@@ -94,10 +103,11 @@ const MahasiswaView = {
 
   getNavItems() {
     return [
-      { id: 'dashboard', label: 'Dashboard', icon: 'layout-grid' },
+      { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
       { id: 'active', label: 'Antrean & Pelacakan', icon: 'activity' },
-      { id: 'history', label: 'Riwayat Medis', icon: 'history' },
-      { id: 'letters', label: 'e-Surat Sakit', icon: 'file-text' }
+      { id: 'history', label: 'Riwayat Medis', icon: 'file-clock' },
+      { id: 'letters', label: 'e-Surat Sakit', icon: 'file-badge-2' },
+      { id: 'kontak', label: 'Kontak', icon: 'phone-call' }
     ];
   },
 
@@ -176,8 +186,69 @@ const MahasiswaView = {
   },
 
   /**
-   * Dashboard Utama Mahasiswa — Daylight Soft Mint-Emerald & Slate
+   * Dashboard Utama Mahasiswa — Modern Clean Medical Teal (Plus Jakarta Sans)
    */
+  renderDashboardProgressSteps(active) {
+    const needsPickup = active.needs_pickup !== false;
+    const st = (active.status || '').toUpperCase();
+    let stepIndex = 1; // 0 = Laporan Masuk done, 1 = Menunggu Panggilan/Armada active, 2 = Pemeriksaan active/done
+    let examDone = false;
+
+    if (st === 'IN_EXAMINATION') {
+      stepIndex = 2;
+    } else if (['EXAM_COMPLETED', 'SICK_CONFIRMED', 'E_SICK_LETTER_ISSUED', 'RETURN_PENDING', 'RETURNED', 'COMPLETED'].includes(st)) {
+      stepIndex = 3;
+      examDone = true;
+    } else {
+      stepIndex = 1;
+    }
+
+    const step2Label = needsPickup
+      ? (st === 'DRIVER_ON_THE_WAY' || st === 'DRIVER_ACCEPTED'
+          ? 'Driver Menuju Lokasi'
+          : st === 'PICKED_UP'
+            ? 'Menuju Poliklinik'
+            : st === 'AT_CLINIC' || st === 'WAITING_EXAM'
+              ? 'Tiba di Klinik'
+              : 'Menunggu Armada')
+      : 'Menunggu Panggilan';
+
+    const step2State = stepIndex > 1 ? 'done' : 'active';
+    const step3State = examDone ? 'done' : (stepIndex === 2 ? 'active' : 'pending');
+
+    return `
+      <div class="grid grid-cols-3 gap-2 pt-2">
+        <div class="text-center">
+          <div class="w-8 h-8 mx-auto rounded-full bg-teal-600 text-white flex items-center justify-center text-xs font-bold mb-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i>
+          </div>
+          <p class="text-xs font-bold text-slate-800">Laporan Masuk</p>
+          <p class="text-[11px] text-teal-600 font-medium">Selesai</p>
+        </div>
+        <div class="text-center ${step2State === 'pending' ? 'opacity-50' : ''}">
+          <div class="w-8 h-8 mx-auto rounded-full ${step2State === 'done'
+            ? 'bg-teal-600 text-white'
+            : 'bg-amber-100 text-amber-700 border-2 border-amber-400'} flex items-center justify-center text-xs font-bold mb-1.5">
+            ${step2State === 'done' ? '<i data-lucide="check" class="w-4 h-4"></i>' : '2'}
+          </div>
+          <p class="text-xs font-bold text-slate-800">${step2Label}</p>
+          <p class="text-[11px] ${step2State === 'done' ? 'text-teal-600' : 'text-amber-600'} font-medium">${step2State === 'done' ? 'Selesai' : 'Proses'}</p>
+        </div>
+        <div class="text-center ${step3State === 'pending' ? 'opacity-50' : ''}">
+          <div class="w-8 h-8 mx-auto rounded-full ${step3State === 'done'
+            ? 'bg-teal-600 text-white'
+            : step3State === 'active'
+              ? 'bg-teal-50 text-teal-700 border-2 border-teal-500'
+              : 'bg-slate-100 text-slate-500'} flex items-center justify-center text-xs font-bold mb-1.5">
+            ${step3State === 'done' ? '<i data-lucide="check" class="w-4 h-4"></i>' : '3'}
+          </div>
+          <p class="text-xs font-semibold ${step3State === 'pending' ? 'text-slate-600' : 'text-slate-800 font-bold'}">Pemeriksaan</p>
+          <p class="text-[11px] ${step3State === 'done' ? 'text-teal-600 font-medium' : step3State === 'active' ? 'text-teal-600 font-medium' : 'text-slate-500'}">${step3State === 'done' ? 'Selesai' : step3State === 'active' ? 'Berlangsung' : 'Berikutnya'}</p>
+        </div>
+      </div>
+    `;
+  },
+
   async renderDashboard(container) {
     const res = await Api.get('/mahasiswa/dashboard');
     const data = res.data;
@@ -186,278 +257,334 @@ const MahasiswaView = {
     if (active?.nomor_antrean) {
       this.recordQueueNumber(active.nomor_antrean);
     }
-    const user = data.user || Auth.getUser();
+    const user = data.user || Auth.getUser() || {};
     const statusInfo = active ? this.getUnifiedStatusHeadline(active) : null;
     const needsPickup = active ? active.needs_pickup !== false : false;
+    const totalVisits = stats.riwayat_layanan ?? stats.total_kunjungan ?? 0;
 
     let latestLetter = null;
-    let totalLetters = 0;
     try {
       const letRes = await Api.get('/mahasiswa/letters');
       if (letRes && letRes.data && letRes.data.length > 0) {
         latestLetter = letRes.data[0];
-        totalLetters = letRes.data.length;
       }
     } catch (e) {}
 
+    const pickupMetricValue = !active
+      ? '-'
+      : (!needsPickup
+          ? 'Mandiri'
+          : (stats.estimasi_jemput
+              ? `${stats.estimasi_jemput}`
+              : (active.batch?.driver ? '~8 Menit' : 'Menunggu')));
+
+    const pickupMetricSub = !active
+      ? 'Tidak ada penjemputan aktif'
+      : (!needsPickup
+          ? 'Langsung ke Poliklinik'
+          : (active.batch?.driver || 'Menunggu driver'));
+
     container.innerHTML = `
-      <div class="space-y-6 animate-fade-in-up">
+      <div class="view-section space-y-6 sm:space-y-8">
 
-        <!-- 0. UNIFIED eCOURSE CARD-GRID OVERVIEW -->
-        ${window.ECourseUI ? ECourseUI.renderRoleOverview(Config.ROLES.MAHASISWA, {
-          hasActive: !!active,
-          activeCount: active ? 1 : 0,
-          historyCount: stats.total_kunjungan || stats.riwayat_medis || 0,
-          letterCount: totalLetters
-        }) : ''}
+        <!-- 1. HERO GREETING & PRIMARY ACTION BANNER (2-Column 7/5 Split) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
-        <!-- 1. COMPACT STUDENT GREETING STRIP (Single Concise Header — No Duplicate Buttons) -->
-        <div class="bg-white rounded-lg p-5 border border-[#E2E8F0] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-1">
-            <h2 class="text-lg sm:text-xl font-bold tracking-tight text-[#1E293B]">
-              Halo, ${user.name}
-            </h2>
-            <p class="text-xs text-[#64748B]">
-              Pilih menu layanan di atas untuk mendaftar antrean pemeriksaan, mengajukan penjemputan, atau melihat e-Surat Sakit.
-            </p>
-          </div>
-          <div class="text-xs text-[#64748B] flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-md bg-[#F4F6F9] border border-[#E2E8F0] shrink-0">
-            <span><strong class="text-[#1E293B]">${user.asrama || 'Kampus IT Del'}</strong></span>
-            <span class="text-slate-300">|</span>
-            <span>NIM: <strong class="text-[#1E293B] font-mono">${user.identifier}</strong></span>
-          </div>
-        </div>
+          <!-- Left: Greeting Card -->
+          <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/70 shadow-soft flex flex-col justify-center relative overflow-hidden">
+            <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-teal-50/70 pointer-events-none"></div>
+            <div class="absolute -right-4 bottom-0 w-28 h-28 rounded-full bg-sky-50/80 pointer-events-none"></div>
 
-        <!-- 3. SINGLE UNIFIED STATUS TERKINI CARD (Item #13 — Satu Box Status Aktif Bersih) -->
-        ${active && statusInfo ? `
-          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-emerald-300/90 shadow-xs space-y-4">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="space-y-1.5">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    Status Terkini | ${statusInfo.badge}
-                  </span>
-                  <span class="text-xs font-mono font-bold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-lg border border-slate-200">
-                    ${active.kode} | Antrean ${active.nomor_antrean_label || '#' + active.nomor_antrean}
-                  </span>
-                </div>
-
-                <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
-                  ${statusInfo.title}
-                </h3>
-                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl">
-                  ${statusInfo.subtitle}
-                </p>
+            <div class="relative z-10">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-50 border border-sky-100 text-sky-800 text-xs font-semibold mb-4">
+                <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-sky-600"></i>
+                <span>${user.asrama || 'Kampus IT Del'}</span>
+                <span class="text-sky-300">|</span>
+                <span class="font-bold tracking-wide font-mono">NIM: ${user.identifier || user.username || '-'}</span>
               </div>
 
-              <!-- Unified Action Bar -->
-              <div class="flex flex-wrap items-center gap-2 shrink-0">
-                ${needsPickup ? `
-                  <button type="button" onclick="window.PickupChat.open(${active.id}, '${active.kode} • ${(active.pickup_location || active.lokasi || '').replace(/'/g, "\\'")}')" class="px-4 h-10 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
-                    <i data-lucide="message-square-text" class="w-4 h-4"></i>
-                    <span>Pesan ke Driver</span>
-                  </button>
-                ` : ''}
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2.5">
+                Halo, ${user.name || 'Mahasiswa'}
+              </h1>
 
-                <button type="button" onclick="window.App.switchTab('active')" class="px-4 h-10 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
-                  <i data-lucide="activity" class="w-4 h-4"></i>
-                  <span>Detail Pelacakan</span>
-                </button>
+              <p class="text-slate-500 text-sm sm:text-base leading-relaxed max-w-xl">
+                Pilih menu layanan di atas untuk mendaftar antrean pemeriksaan, mengajukan penjemputan, atau melihat e-Surat Sakit.
+              </p>
+            </div>
+          </div>
 
-                ${active.can_cancel ? `
-                  <button type="button" onclick="window.MahasiswaView.cancelRequest(${active.id}, '${active.kode}')" class="px-3.5 h-10 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
-                    <i data-lucide="x-circle" class="w-4 h-4"></i>
-                    <span>Batalkan Pendaftaran</span>
-                  </button>
-                ` : ''}
+          <!-- Right: Featured Medical Action Card (Teal Gradient) -->
+          <div class="lg:col-span-5 rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-teal-600 via-teal-700 to-emerald-700 text-white shadow-teal-glow flex flex-col justify-between relative overflow-hidden">
+            <svg class="absolute right-0 bottom-0 w-44 h-44 text-white/5 -mr-6 -mb-6 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 10h-5V5c0-.55-.45-1-1-1h-2c-.55 0-1 .45-1 1v5H5c-.55 0-1 .45-1 1v2c0 .55.45 1 1 1h5v5c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-5h5c.55 0 1-.45 1-1v-2c0-.55-.45-1-1-1z"/>
+            </svg>
+
+            <div class="relative z-10">
+              <h2 class="text-xl sm:text-2xl font-bold tracking-tight mb-2">
+                Lapor Sakit &amp; Antrean Klinik
+              </h2>
+              <p class="text-teal-50/90 text-sm leading-relaxed mb-6">
+                Daftar antrean pemeriksaan mandiri atau ajukan penjemputan dari asrama.
+              </p>
+            </div>
+
+            <div class="relative z-10">
+              <button type="button" onclick="window.MahasiswaView.openRequestModal()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white text-teal-700 font-bold text-sm hover:bg-teal-50 active:scale-[0.98] transition-all shadow-md">
+                <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                <span>Buka Formulir</span>
+              </button>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- 2. 4-COLUMN QUICK STATUS METRICS GRID -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+
+          <!-- Card 1: Nomor Antrean -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-soft hover:shadow-card-hover transition-all duration-200 group">
+            <div class="flex items-start justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Nomor Antrean</span>
+              <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="ticket" class="w-5 h-5"></i>
               </div>
             </div>
+            <div class="text-2xl font-extrabold text-slate-900 mb-1 font-mono">${stats.nomor_antrean || '-'}</div>
+            <p class="text-xs font-medium text-slate-500">${active ? 'Antrean aktif hari ini' : 'Belum ada antrean aktif'}</p>
+          </div>
 
-            <!-- Compact Contextual Info Strip -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-100 text-xs">
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Mode Layanan</span>
-                <span class="font-bold text-slate-900 mt-0.5 flex items-center gap-1.5">
-                  <i data-lucide="${needsPickup ? 'ambulance' : 'footprints'}" class="w-3.5 h-3.5 text-emerald-600"></i>
-                  ${needsPickup ? 'Dijemput Armada Kampus' : 'Datang Mandiri ke Klinik'}
-                </span>
-              </div>
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">${needsPickup ? 'Titik Penjemputan' : 'Tujuan Pemeriksaan'}</span>
-                <span class="font-bold text-slate-900 mt-0.5 block truncate">${needsPickup ? (active.pickup_location || active.lokasi) : 'Poliklinik Pratama IT Del'}</span>
-              </div>
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">${needsPickup ? 'Driver & Estimasi Tiba' : 'Keluhan Tercatat'}</span>
-                <span class="font-bold text-slate-900 mt-0.5 block truncate">
-                  ${needsPickup
-                    ? `${active.batch?.driver || 'Menunggu Driver'} ${stats.estimasi_jemput ? '• ' + stats.estimasi_jemput + ' WIB' : ''}`
-                    : `"${active.keluhan}"`}
-                </span>
+          <!-- Card 2: Status Penjemputan -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-soft hover:shadow-card-hover transition-all duration-200 group">
+            <div class="flex items-start justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Status Penjemputan</span>
+              <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="ambulance" class="w-5 h-5"></i>
               </div>
             </div>
-          </div>
-        ` : ''}
-
-        <!-- 4. SUMMARY KPI CARDS (4 Kartu Seragam Daylight) -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          
-          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs transition">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-slate-500">Nomor Antrean</span>
-              <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <i data-lucide="hash" class="w-4 h-4"></i>
-              </span>
-            </div>
-            <div class="text-2xl font-extrabold text-emerald-700 tracking-tight font-mono">${stats.nomor_antrean || '-'}</div>
-            <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
-              <i data-lucide="calendar" class="w-3 h-3"></i>
-              <span>${active ? 'Antrean aktif hari ini' : 'Belum ada antrean aktif'}</span>
-            </div>
+            <div class="text-2xl font-extrabold text-slate-900 mb-1 truncate">${pickupMetricValue}</div>
+            <p class="text-xs font-medium text-slate-500 truncate">${pickupMetricSub}</p>
           </div>
 
-          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs transition">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-slate-500">Status Penjemputan</span>
-              <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
-                <i data-lucide="${active && !needsPickup ? 'building-2' : 'car'}" class="w-4 h-4"></i>
-              </span>
-            </div>
-            <div class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight truncate">
-              ${!active ? '-' : (!needsPickup ? 'Datang Mandiri' : (stats.estimasi_jemput ? stats.estimasi_jemput + ' WIB' : (active.batch?.driver ? '~8 Menit' : 'Menunggu')))}
-            </div>
-            <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1 truncate">
-              <i data-lucide="clock" class="w-3 h-3 text-teal-600"></i>
-              <span>${!active ? 'Tidak ada penjemputan aktif' : (!needsPickup ? 'Langsung ke Poliklinik' : (active.batch?.driver || 'Menunggu driver'))}</span>
-            </div>
-          </div>
-
-          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs transition">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-slate-500">Status Layanan</span>
-              <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <i data-lucide="activity" class="w-4 h-4"></i>
-              </span>
-            </div>
-            <div class="text-sm font-extrabold text-slate-900 truncate leading-snug">
-              ${stats.status_label || 'Sehat / Siaga'}
-            </div>
-            <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'}"></span>
-              <span>${active ? 'Sedang berlangsung' : 'Tidak ada kunjungan aktif'}</span>
-            </div>
-          </div>
-
-          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs hover:border-emerald-300 hover:shadow-xs transition cursor-pointer" onclick="window.App.switchTab('history')">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-slate-500">Total Kunjungan</span>
-              <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
-                <i data-lucide="history" class="w-4 h-4"></i>
-              </span>
-            </div>
-            <div class="text-2xl font-extrabold text-slate-900 tracking-tight">${stats.riwayat_layanan || 0} Kali</div>
-            <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
-              <i data-lucide="clipboard-check" class="w-3 h-3 text-emerald-600"></i>
-              <span>Pemeriksaan di Klinik Pratama IT Del</span>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- 5. DIGITAL e-SURAT SAKIT CARD -->
-        <div class="bg-white rounded-2xl p-5 sm:p-6 text-slate-800 shadow-2xs border border-slate-200/80">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-            <div>
-              <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
-                <i data-lucide="badge-check" class="w-4 h-4 text-emerald-600"></i>
-                e-Surat Sakit Digital
-              </span>
-              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">e-Surat Sakit Resmi Terverifikasi</h3>
-              <p class="text-xs text-slate-500">Diterbitkan oleh dokter Klinik Pratama IT Del dengan kode verifikasi digital.</p>
-            </div>
-            <button type="button" onclick="window.App.switchTab('letters')" class="px-4 py-2 bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 text-xs font-semibold rounded-xl border border-slate-200 hover:border-emerald-200 transition self-start sm:self-auto">
-              Arsip Surat
-            </button>
-          </div>
-
-          <div class="mt-4">
-            ${latestLetter ? `
-              <div class="bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-5">
-                <div class="space-y-2.5 flex-1">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">
-                      ${latestLetter.nomor}
-                    </span>
-                    <div id="letter-countdown-badge" class="inline-flex items-center">
-                      <span class="px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 flex items-center gap-1.5">
-                        <i data-lucide="hourglass" class="w-3.5 h-3.5 animate-spin"></i>
-                        <span>Menghitung sisa masa izin...</span>
-                      </span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <h4 class="text-sm sm:text-base font-extrabold text-slate-900">${latestLetter.keterangan || latestLetter.diagnosis || 'Izin Istirahat Medis'}</h4>
-                    <p class="text-xs text-slate-600 mt-1">
-                      Dokter: <strong class="text-slate-900">${latestLetter.dokter || 'dr. Maria Sihotang'}</strong> &bull;
-                      Periode: <span class="font-mono text-emerald-700 font-bold">${latestLetter.mulai_izin} s.d ${latestLetter.selesai_izin}</span>
-                    </p>
-                  </div>
-
-                  <div class="flex flex-wrap items-center gap-2 pt-1">
-                    <button type="button" onclick="window.MahasiswaView.showLetterDetail(${latestLetter.id})" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-2xs">
-                      <i data-lucide="file-text" class="w-4 h-4"></i>
-                      <span>Buka Dokumen PDF</span>
-                    </button>
-                    <button type="button" onclick="window.MahasiswaView.shareToWhatsApp('${latestLetter.nomor}', '${(latestLetter.nama || user.name).replace(/'/g, "\\'")}', '${latestLetter.mulai_izin}', '${latestLetter.selesai_izin}')" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl transition flex items-center gap-1.5">
-                      <i data-lucide="message-circle" class="w-4 h-4"></i>
-                      <span>Kirim ke Dosen / WA</span>
-                    </button>
-                    <button type="button" onclick="window.MahasiswaView.shareLetter(${latestLetter.id})" class="p-2 bg-white hover:bg-slate-100 text-slate-700 rounded-xl transition border border-slate-200" title="Salin Tautan Verifikasi Publik">
-                      <i data-lucide="share-2" class="w-4 h-4"></i>
-                    </button>
-                  </div>
-                </div>
+          <!-- Card 3: Status Layanan -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-soft hover:shadow-card-hover transition-all duration-200 group">
+            <div class="flex items-start justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Status Layanan</span>
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="heart-pulse" class="w-5 h-5"></i>
               </div>
-            ` : `
-              <div class="py-7 text-center text-slate-400 text-xs">
-                <i data-lucide="file-question" class="w-8 h-8 text-slate-300 mx-auto mb-2"></i>
-                <p class="font-semibold text-slate-600">Belum ada e-Surat Sakit yang diterbitkan.</p>
-                <p class="text-[11px] text-slate-500 mt-0.5">Surat akan muncul otomatis setelah pemeriksaan selesai.</p>
-              </div>
-            `}
-          </div>
-        </div>
-
-        <!-- 6. STATUS PENANGANAN MEDIS -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5 sm:p-6 space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-            <div>
-              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Status Penanganan Medis</h3>
-              ${active ? `<p class="text-xs text-slate-500 mt-0.5">${active.kode} | ${needsPickup ? 'Penjemputan & Pemeriksaan' : 'Datang Mandiri'}</p>` : ''}
             </div>
             ${active ? `
-              <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 inline-flex items-center gap-1.5 self-start sm:self-auto">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                ${active.status_label || active.status}
-              </span>
+              <div class="text-lg font-extrabold text-slate-900 mb-1 truncate leading-snug">${stats.status_label || active.status_label || 'Aktif'}</div>
+              <p class="text-xs font-medium text-slate-500 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                <span>Sedang berlangsung</span>
+              </p>
             ` : `
-              <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full border border-slate-200 self-start sm:self-auto">
-                Tidak Ada Proses Aktif
-              </span>
+              <div class="mb-1.5">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-sm font-bold">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  Sehat / Siaga
+                </span>
+              </div>
+              <p class="text-xs font-medium text-slate-500">Tidak ada kunjungan aktif</p>
             `}
           </div>
 
-          ${active ? this.renderProgressStepper(active) : `
-            <div class="py-6 text-center space-y-2">
-              <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
-                <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+          <!-- Card 4: Total Kunjungan -->
+          <div onclick="window.App.switchTab('history')" class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-soft hover:shadow-card-hover hover:border-teal-200 transition-all duration-200 group cursor-pointer">
+            <div class="flex items-start justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Kunjungan</span>
+              <div class="w-10 h-10 rounded-xl bg-teal-50 text-[#0D9488] flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="stethoscope" class="w-5 h-5"></i>
               </div>
-              <p class="text-xs font-bold text-slate-700">Tidak ada proses aktif saat ini.</p>
-              <p class="text-[11px] text-slate-500 max-w-md mx-auto">Pilih menu <strong>Lapor Sakit &amp; Antrean Klinik</strong> apabila membutuhkan pemeriksaan atau penjemputan armada.</p>
             </div>
-          `}
-        </div>
+            <div class="text-2xl font-extrabold text-slate-900 mb-1">${totalVisits} Kali</div>
+            <p class="text-xs font-medium text-slate-500">Pemeriksaan di Klinik Pratama IT Del</p>
+          </div>
+
+        </section>
+
+        <!-- 3. MAIN CONTENT GRID (2-Column Asymmetric 7/5 Layout) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Left Column (7 cols): Status Penanganan Medis -->
+          <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/70 shadow-soft overflow-hidden">
+            <div class="px-6 py-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-teal-50 text-[#0D9488] flex items-center justify-center">
+                  <i data-lucide="clipboard-pulse" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-base sm:text-lg">Status Penanganan Medis</h3>
+              </div>
+              ${active && statusInfo ? `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 text-xs font-semibold">
+                  <span class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+                  ${statusInfo.badge}
+                </span>
+              ` : `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">
+                  Tidak Ada Proses Aktif
+                </span>
+              `}
+            </div>
+
+            ${!active ? `
+              <!-- Clean Empty State -->
+              <div class="p-8 sm:p-12 text-center flex flex-col items-center justify-center">
+                <div class="w-20 h-20 rounded-full bg-teal-50/80 border border-teal-100 flex items-center justify-center text-[#0D9488] mb-5">
+                  <i data-lucide="shield-check" class="w-10 h-10 stroke-[1.75]"></i>
+                </div>
+                <h4 class="text-base sm:text-lg font-bold text-slate-900 mb-2">
+                  Tidak ada proses aktif saat ini.
+                </h4>
+                <p class="text-sm text-slate-500 max-w-md leading-relaxed mb-6">
+                  Pilih menu <span class="font-semibold text-slate-700">Lapor Sakit &amp; Antrean Klinik</span> apabila membutuhkan pemeriksaan atau penjemputan armada.
+                </p>
+                <button type="button" onclick="window.MahasiswaView.openRequestModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-teal-200 bg-teal-50/60 text-teal-700 font-semibold text-sm hover:bg-teal-100/70 transition-colors">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                  <span>Buat Laporan Sakit</span>
+                </button>
+              </div>
+            ` : `
+              <!-- Active Process State with 3-Stage Progress -->
+              <div class="p-6 sm:p-8 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-teal-50/60 border border-teal-100">
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs font-semibold text-teal-700 uppercase tracking-wider mb-1">
+                      Laporan Aktif &bull; ${active.kode}
+                    </p>
+                    <p class="font-bold text-slate-900 text-base">${needsPickup ? 'Penjemputan Asrama' : 'Pemeriksaan Mandiri'}</p>
+                    <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${statusInfo?.subtitle || 'Keluhan tercatat pada sistem Klinik Pratama IT Del'}</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span class="text-xs text-slate-500 block">Nomor Antrean</span>
+                    <span class="text-2xl font-extrabold text-teal-700 font-mono">${active.nomor_antrean_label || '#' + active.nomor_antrean}</span>
+                  </div>
+                </div>
+
+                <!-- Compact Contextual Info Strip -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Mode Layanan</span>
+                    <span class="font-bold text-slate-900 mt-0.5 flex items-center gap-1.5">
+                      <i data-lucide="${needsPickup ? 'ambulance' : 'user-check'}" class="w-3.5 h-3.5 text-[#0D9488]"></i>
+                      ${needsPickup ? 'Penjemputan Asrama' : 'Pemeriksaan Mandiri'}
+                    </span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">${needsPickup ? 'Titik Jemput' : 'Tujuan'}</span>
+                    <span class="font-bold text-slate-900 mt-0.5 block truncate">${needsPickup ? (active.pickup_location || active.lokasi) : 'Poliklinik Pratama IT Del'}</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">${needsPickup ? 'Driver & Estimasi' : 'Keluhan'}</span>
+                    <span class="font-bold text-slate-900 mt-0.5 block truncate">
+                      ${needsPickup
+                        ? `${active.batch?.driver || 'Menunggu Driver'} ${stats.estimasi_jemput ? '| ' + stats.estimasi_jemput : ''}`
+                        : `"${active.keluhan}"`}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- 3-Stage Progress Steps -->
+                ${this.renderDashboardProgressSteps(active)}
+
+                <div class="flex flex-wrap items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
+                  ${needsPickup ? `
+                    <button type="button" onclick="window.PickupChat.open(${active.id}, '${active.kode} • ${(active.pickup_location || active.lokasi || '').replace(/'/g, "\\'")}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-teal-200 bg-teal-50/70 text-teal-800 text-xs font-bold hover:bg-teal-100 transition-colors">
+                      <i data-lucide="message-square-text" class="w-3.5 h-3.5"></i>
+                      <span>Pesan ke Driver</span>
+                    </button>
+                  ` : ''}
+                  ${active.can_cancel ? `
+                    <button type="button" onclick="window.MahasiswaView.cancelRequest(${active.id}, '${active.kode}')" class="text-xs font-semibold text-slate-500 hover:text-rose-600 px-3 py-2 rounded-xl hover:bg-rose-50 transition-colors">
+                      Batalkan Pendaftaran
+                    </button>
+                  ` : ''}
+                  <button type="button" onclick="window.App.switchTab('active')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold hover:bg-teal-700 transition-colors shadow-sm">
+                    <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                    <span>Lihat Pelacakan</span>
+                  </button>
+                </div>
+              </div>
+            `}
+          </div>
+
+          <!-- Right Column (5 cols): e-Surat Sakit Digital -->
+          <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/70 shadow-soft p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="file-badge-2" class="w-5 h-5"></i>
+                  </div>
+                  <h3 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">e-Surat Sakit Digital</h3>
+                </div>
+                <button type="button" onclick="window.App.switchTab('letters')" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#0D9488] bg-teal-50 hover:bg-teal-100 transition-colors">
+                  Arsip Surat
+                </button>
+              </div>
+
+              <div class="mb-5 pl-0 sm:pl-11">
+                <p class="text-xs font-bold text-slate-700 mb-1">e-Surat Sakit Resmi Terverifikasi</p>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  Diterbitkan oleh dokter Klinik Pratama IT Del dengan kode verifikasi digital.
+                </p>
+              </div>
+            </div>
+
+            ${latestLetter ? `
+              <div class="rounded-2xl bg-slate-50/80 border border-slate-200/80 p-5 space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-mono font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-lg border border-teal-200/80">
+                    ${latestLetter.nomor}
+                  </span>
+                  <div id="letter-countdown-badge" class="inline-flex items-center">
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200 flex items-center gap-1.5">
+                      <i data-lucide="hourglass" class="w-3 h-3 animate-spin"></i>
+                      <span>Menghitung...</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900">${latestLetter.keterangan || latestLetter.diagnosis || 'Izin Istirahat Medis'}</h4>
+                  <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                    Dokter: <strong class="text-slate-900">${latestLetter.dokter || 'dr. Maria Sihotang'}</strong><br>
+                    Periode: <span class="font-mono text-teal-700 font-bold">${latestLetter.mulai_izin} s.d ${latestLetter.selesai_izin}</span>
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button type="button" onclick="window.MahasiswaView.showLetterDetail(${latestLetter.id})" class="flex-1 py-2 px-3 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                    <span>Buka PDF</span>
+                  </button>
+                  <button type="button" onclick="window.MahasiswaView.shareToWhatsApp('${latestLetter.nomor}', '${(latestLetter.nama || user.name || '').replace(/'/g, "\\'")}', '${latestLetter.mulai_izin}', '${latestLetter.selesai_izin}')" class="py-2 px-3 bg-white hover:bg-teal-50 text-teal-800 border border-teal-200 font-bold text-xs rounded-xl transition flex items-center gap-1.5">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                    <span>WhatsApp</span>
+                  </button>
+                  <button type="button" onclick="window.MahasiswaView.shareLetter(${latestLetter.id})" class="p-2 bg-white hover:bg-slate-100 text-slate-700 rounded-xl transition border border-slate-200" title="Salin Tautan Verifikasi Publik">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <!-- Inner Empty-State Card -->
+              <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-7 text-center flex flex-col items-center justify-center">
+                <div class="w-14 h-14 rounded-2xl bg-white border border-slate-200/70 shadow-sm flex items-center justify-center text-slate-400 mb-4">
+                  <i data-lucide="file-text" class="w-7 h-7 stroke-[1.75]"></i>
+                </div>
+                <p class="text-sm font-bold text-slate-800 mb-1.5">
+                  Belum ada e-Surat Sakit yang diterbitkan.
+                </p>
+                <p class="text-xs text-slate-500 leading-relaxed max-w-xs">
+                  Surat akan muncul otomatis setelah pemeriksaan selesai.
+                </p>
+              </div>
+            `}
+          </div>
+
+        </section>
 
       </div>
     `;
@@ -502,11 +629,11 @@ const MahasiswaView = {
               const isDone = idx < activeIdx;
               const isCurrent = idx === activeIdx;
               const circleBg = isDone
-                ? 'bg-emerald-600 text-white shadow-2xs'
+                ? 'bg-teal-600 text-white shadow-sm'
                 : isCurrent
-                  ? 'bg-emerald-600 text-white ring-4 ring-emerald-100 font-extrabold'
+                  ? 'bg-teal-600 text-white ring-4 ring-teal-100 font-extrabold'
                   : 'bg-slate-200 text-slate-500';
-              const lineBg = isDone ? 'bg-emerald-500' : 'bg-slate-200';
+              const lineBg = isDone ? 'bg-teal-500' : 'bg-slate-200';
 
               return `
                 <div class="flex-1 flex flex-col items-center relative text-center px-2" title="${stage.tooltip}">
@@ -514,7 +641,7 @@ const MahasiswaView = {
                   <div class="w-10 h-10 rounded-full ${circleBg} flex items-center justify-center text-xs font-bold z-10 mb-2 transition">
                     ${isDone ? '<i data-lucide="check" class="w-4 h-4"></i>' : idx + 1}
                   </div>
-                  <span class="text-xs font-bold ${isCurrent ? 'text-emerald-800' : isDone ? 'text-slate-900' : 'text-slate-400'}">${stage.label}</span>
+                  <span class="text-xs font-bold ${isCurrent ? 'text-teal-800' : isDone ? 'text-slate-900' : 'text-slate-400'}">${stage.label}</span>
                   <span class="text-[11px] text-slate-500 mt-0.5">${stage.desc}</span>
                 </div>
               `;
@@ -560,11 +687,11 @@ const MahasiswaView = {
             const isDone = idx < activeIdx;
             const isCurrent = idx === activeIdx;
             const circleBg = isDone
-              ? 'bg-emerald-600 text-white shadow-2xs'
+              ? 'bg-teal-600 text-white shadow-sm'
               : isCurrent
-                ? 'bg-emerald-600 text-white ring-4 ring-emerald-100 font-extrabold'
+                ? 'bg-teal-600 text-white ring-4 ring-teal-100 font-extrabold'
                 : 'bg-slate-200 text-slate-500';
-            const lineBg = isDone ? 'bg-emerald-500' : 'bg-slate-200';
+            const lineBg = isDone ? 'bg-teal-500' : 'bg-slate-200';
 
             return `
               <div class="flex-1 flex flex-col items-center relative text-center px-1" title="${stage.tooltip}">
@@ -572,7 +699,7 @@ const MahasiswaView = {
                 <div class="w-9 h-9 rounded-full ${circleBg} flex items-center justify-center text-xs font-bold z-10 mb-2 transition">
                   ${isDone ? '<i data-lucide="check" class="w-4 h-4"></i>' : idx + 1}
                 </div>
-                <span class="text-xs font-bold ${isCurrent ? 'text-emerald-800' : isDone ? 'text-slate-900' : 'text-slate-400'} leading-tight">
+                <span class="text-xs font-bold ${isCurrent ? 'text-teal-800' : isDone ? 'text-slate-900' : 'text-slate-400'} leading-tight">
                   ${stage.label}
                 </span>
                 <span class="text-[10px] text-slate-500 mt-0.5">${stage.desc}</span>
@@ -709,13 +836,30 @@ const MahasiswaView = {
 
     if (!active && allActive.length === 0) {
       container.innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-8 text-center max-w-lg mx-auto space-y-4 shadow-2xs">
-          <div class="w-14 h-14 bg-emerald-50 border border-emerald-200 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto">
-            <i data-lucide="inbox" class="w-7 h-7"></i>
+        <div class="view-section space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900">Antrean &amp; Pelacakan</h2>
+              <p class="text-sm text-slate-500 mt-1">Pantau nomor antrean klinik dan posisi armada penjemputan asrama secara langsung.</p>
+            </div>
+            <button type="button" onclick="window.MahasiswaView.openRequestModal()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 text-white font-semibold text-sm hover:bg-teal-700 transition-colors shadow-sm">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Daftar Antrean Baru</span>
+            </button>
           </div>
-          <h3 class="text-base font-bold text-slate-900">Tidak Ada Antrean Aktif</h3>
-          <p class="text-xs text-slate-500">Anda sedang tidak memiliki antrean pemeriksaan klinik atau penjemputan saat ini.</p>
-          <button type="button" onclick="window.MahasiswaView.openRequestModal()" class="px-5 py-2.5 bg-emerald-600 text-white text-xs font-bold rounded-xl shadow-xs hover:bg-emerald-700 transition">Antre Klinik</button>
+
+          <div class="bg-white rounded-3xl border border-slate-200/70 shadow-soft p-8 sm:p-12 text-center">
+            <div class="w-20 h-20 mx-auto rounded-full bg-sky-50 text-sky-600 flex items-center justify-center mb-5">
+              <i data-lucide="radar" class="w-10 h-10"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Belum Ada Pelacakan Aktif</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto mb-6">
+              Saat Anda mendaftar antrean pemeriksaan mandiri atau meminta penjemputan asrama, status dan estimasi waktu akan tampil di halaman ini.
+            </p>
+            <button type="button" onclick="window.App.switchTab('dashboard')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors">
+              Kembali ke Dashboard
+            </button>
+          </div>
         </div>
       `;
       if (window.lucide) window.lucide.createIcons({ root: container });
@@ -726,17 +870,17 @@ const MahasiswaView = {
     const statusInfo = this.getUnifiedStatusHeadline(active);
 
     container.innerHTML = `
-      <div class="max-w-4xl mx-auto space-y-5 animate-fade-in-up">
+      <div class="view-section max-w-5xl mx-auto space-y-6">
 
         ${allActive.length > 1 ? `
-          <div class="bg-white border border-slate-200/80 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+          <div class="bg-white border border-slate-200/70 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-soft">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-bold text-slate-600 uppercase px-1">Antrean Aktif (${allActive.length}):</span>
               ${allActive.map(req => {
                 const isSelected = active && req.id === active.id;
                 return `
                   <button type="button" onclick="window.MahasiswaView.renderActiveStatus(document.getElementById('app-view'), ${req.id})"
-                    class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${isSelected ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'}">
+                    class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${isSelected ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-teal-50 hover:text-teal-800'}">
                     <span>${req.nomor_antrean_label || '#' + req.nomor_antrean}</span>
                     <span class="text-[10px] opacity-90">(${req.status_label || req.status})</span>
                   </button>
@@ -747,18 +891,18 @@ const MahasiswaView = {
         ` : ''}
 
         <!-- Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div class="flex items-center gap-2">
-              <span class="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">${active.kode}</span>
+              <span class="text-xs font-mono font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-lg border border-teal-200">${active.kode}</span>
               ${Config.getStatusBadge(active.status)}
             </div>
-            <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Pelacakan &amp; Status Antrean</h2>
-            <p class="text-xs text-slate-600 mt-0.5">${statusInfo?.title || ''}</p>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-1.5">Antrean &amp; Pelacakan</h2>
+            <p class="text-sm text-slate-500 mt-0.5">${statusInfo?.title || ''}</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             ${needsPickup ? `
-              <button type="button" onclick="window.PickupChat.open(${active.id}, '${active.kode} • ${(active.pickup_location || active.lokasi || '').replace(/'/g, "\\'")}')" class="px-4 h-10 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
+              <button type="button" onclick="window.PickupChat.open(${active.id}, '${active.kode} • ${(active.pickup_location || active.lokasi || '').replace(/'/g, "\\'")}')" class="px-4 h-10 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5">
                 <i data-lucide="message-square-text" class="w-4 h-4"></i>
                 <span>Pesan Penjemputan</span>
               </button>
@@ -777,12 +921,12 @@ const MahasiswaView = {
         </div>
 
         <!-- Stepper -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-900">
-              ${needsPickup ? 'Progres Penjemputan & Pemeriksaan Klinik' : 'Progres Antrean Datang Mandiri ke Klinik'}
+        <div class="bg-white rounded-3xl border border-slate-200/70 shadow-soft p-6 sm:p-8 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-900">
+              ${needsPickup ? 'Progres Penjemputan & Pemeriksaan Klinik' : 'Progres Antrean Pemeriksaan Mandiri'}
             </h3>
-            <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            <span class="text-xs font-bold text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
               ${active.status_label || active.status}
             </span>
           </div>
@@ -790,16 +934,16 @@ const MahasiswaView = {
         </div>
 
         <!-- Detail Informasi -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3 shadow-2xs">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="bg-white rounded-3xl border border-slate-200/70 p-6 space-y-3 shadow-soft">
             <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-              <i data-lucide="${needsPickup ? 'car' : 'building-2'}" class="w-4 h-4 text-emerald-600"></i>
+              <i data-lucide="${needsPickup ? 'ambulance' : 'building-2'}" class="w-4 h-4 text-[#0D9488]"></i>
               ${needsPickup ? 'Informasi Armada & Driver' : 'Informasi Antrean Poliklinik'}
             </h4>
-            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-xs space-y-2">
+            <div class="bg-slate-50/80 p-4 rounded-2xl border border-slate-100 text-xs space-y-2.5">
               <div class="flex justify-between">
                 <span class="text-slate-500">Mode Kedatangan:</span>
-                <span class="font-bold text-emerald-700">${needsPickup ? 'Dijemput Armada' : 'Datang Mandiri'}</span>
+                <span class="font-bold text-teal-700">${needsPickup ? 'Penjemputan Asrama' : 'Pemeriksaan Mandiri'}</span>
               </div>
               ${needsPickup ? `
                 <div class="flex justify-between">
@@ -812,7 +956,7 @@ const MahasiswaView = {
                 </div>
                 <div class="flex justify-between">
                   <span class="text-slate-500">Estimasi Tiba:</span>
-                  <span class="font-bold text-emerald-700">${active.batch?.estimasi_tiba ? active.batch.estimasi_tiba + ' WIB' : '~8 Menit'}</span>
+                  <span class="font-bold text-teal-700">${active.batch?.estimasi_tiba ? active.batch.estimasi_tiba + ' WIB' : '~8 Menit'}</span>
                 </div>
               ` : `
                 <div class="flex justify-between">
@@ -821,26 +965,26 @@ const MahasiswaView = {
                 </div>
                 <div class="flex justify-between">
                   <span class="text-slate-500">Instruksi:</span>
-                  <span class="font-semibold text-emerald-700">Langsung menuju ruang tunggu klinik</span>
+                  <span class="font-semibold text-teal-700">Langsung menuju ruang tunggu klinik</span>
                 </div>
               `}
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3 shadow-2xs">
+          <div class="bg-white rounded-3xl border border-slate-200/70 p-6 space-y-3 shadow-soft">
             <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-              <i data-lucide="map-pin" class="w-4 h-4 text-emerald-600"></i> Lokasi &amp; Keluhan
+              <i data-lucide="map-pin" class="w-4 h-4 text-[#0D9488]"></i> Lokasi &amp; Keluhan
             </h4>
-            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-xs space-y-2">
-              <div class="flex justify-between">
-                <span class="text-slate-500">${needsPickup ? 'Titik Jemput:' : 'Status Lokasi:'}</span>
+            <div class="bg-slate-50/80 p-4 rounded-2xl border border-slate-100 text-xs space-y-2.5">
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-500 shrink-0">${needsPickup ? 'Titik Jemput:' : 'Status Lokasi:'}</span>
                 <span class="font-bold text-slate-900 text-right">${active.pickup_location || active.lokasi}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-slate-500">Nomor Antrean Klinik:</span>
-                <span class="font-bold text-emerald-700 font-mono">${active.nomor_antrean_label || '#' + active.nomor_antrean}</span>
+                <span class="font-bold text-teal-700 font-mono">${active.nomor_antrean_label || '#' + active.nomor_antrean}</span>
               </div>
-              <div class="pt-1.5 border-t border-slate-200/70">
+              <div class="pt-2 border-t border-slate-200/70">
                 <span class="text-slate-500 block text-[10px] font-bold uppercase">Keluhan:</span>
                 <p class="text-slate-800 italic font-medium mt-0.5">"${active.keluhan}"</p>
               </div>
@@ -859,62 +1003,70 @@ const MahasiswaView = {
     const items = res.data || [];
 
     container.innerHTML = `
-      <div class="space-y-4 max-w-5xl mx-auto animate-fade-in-up">
+      <div class="view-section space-y-6">
         <div>
-          <h2 class="text-xl font-extrabold text-slate-900">Riwayat Layanan Pemeriksaan</h2>
-          <p class="text-xs text-slate-500">Daftar seluruh riwayat antrean klinik dan penjemputan Anda di Klinik IT Del</p>
+          <h2 class="text-2xl font-extrabold text-slate-900">Riwayat Medis</h2>
+          <p class="text-sm text-slate-500 mt-1">Catatan pemeriksaan dan rekam medis mahasiswa di Klinik Pratama IT Del.</p>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-2xs">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs divide-y divide-slate-100">
-              <thead class="bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
-                <tr>
-                  <th class="py-3 px-4">Kode / Antrean</th>
-                  <th class="py-3 px-4">Tanggal &amp; Waktu</th>
-                  <th class="py-3 px-4">Mode / Titik Jemput</th>
-                  <th class="py-3 px-4">Keluhan</th>
-                  <th class="py-3 px-4">Status</th>
-                  <th class="py-3 px-4 text-right">Surat Sakit</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 text-slate-700">
-                ${items.length === 0 ? `
-                  <tr>
-                    <td colspan="6" class="py-8 text-center text-slate-400">Belum ada riwayat layanan</td>
-                  </tr>
-                ` : items.map(r => `
-                  <tr class="hover:bg-slate-50/80 transition">
-                    <td class="py-3 px-4">
-                      <div class="font-mono font-bold text-slate-900">${r.kode}</div>
-                      <div class="text-[10px] text-emerald-700 font-bold font-mono">${r.nomor_antrean_label || '#' + r.nomor_antrean}</div>
-                    </td>
-                    <td class="py-3 px-4 text-slate-600">
-                      <div>${r.tanggal}</div>
-                      <div class="text-[10px] text-slate-400">${r.waktu} WIB</div>
-                    </td>
-                    <td class="py-3 px-4 font-medium text-slate-800">
-                      <span class="inline-flex items-center gap-1">
-                        <i data-lucide="${r.needs_pickup === false ? 'footprints' : 'ambulance'}" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
-                        <span>${r.pickup_location || r.lokasi}</span>
-                      </span>
-                    </td>
-                    <td class="py-3 px-4 max-w-xs truncate text-slate-600" title="${r.keluhan}">"${r.keluhan}"</td>
-                    <td class="py-3 px-4">${Config.getStatusBadge(r.status)}</td>
-                    <td class="py-3 px-4 text-right">
-                      ${r.surat ? `
-                        <button type="button" onclick="window.MahasiswaView.openLetterByNomor('${r.surat}')" class="px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-600 hover:text-white rounded-lg text-[11px] font-semibold transition inline-flex items-center gap-1 font-mono">
-                          <i data-lucide="file-text" class="w-3 h-3"></i>
-                          <span>${r.surat}</span>
-                        </button>
-                      ` : '<span class="text-slate-400 text-[10px]">-</span>'}
-                    </td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
+        ${items.length === 0 ? `
+          <div class="bg-white rounded-3xl border border-slate-200/70 shadow-soft p-8 sm:p-12 text-center">
+            <div class="w-20 h-20 mx-auto rounded-full bg-teal-50 text-[#0D9488] flex items-center justify-center mb-5">
+              <i data-lucide="folder-heart" class="w-10 h-10"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Riwayat Medis Kosong</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto">
+              Anda tercatat memiliki <span class="font-semibold text-slate-700">0 Kali</span> kunjungan. Riwayat pemeriksaan, diagnosa, dan resep obat akan tersimpan rapi di sini.
+            </p>
           </div>
-        </div>
+        ` : `
+          <div class="bg-white rounded-3xl border border-slate-200/70 overflow-hidden shadow-soft">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs divide-y divide-slate-100">
+                <thead class="bg-slate-50/80 text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
+                  <tr>
+                    <th class="py-3.5 px-5">Kode / Antrean</th>
+                    <th class="py-3.5 px-4">Tanggal &amp; Waktu</th>
+                    <th class="py-3.5 px-4">Mode / Titik Jemput</th>
+                    <th class="py-3.5 px-4">Keluhan</th>
+                    <th class="py-3.5 px-4">Status</th>
+                    <th class="py-3.5 px-5 text-right">Surat Sakit</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                  ${items.map(r => `
+                    <tr class="hover:bg-slate-50/70 transition">
+                      <td class="py-3.5 px-5">
+                        <div class="font-mono font-bold text-slate-900">${r.kode}</div>
+                        <div class="text-[10px] text-teal-700 font-bold font-mono">${r.nomor_antrean_label || '#' + r.nomor_antrean}</div>
+                      </td>
+                      <td class="py-3.5 px-4 text-slate-600">
+                        <div>${r.tanggal}</div>
+                        <div class="text-[10px] text-slate-400">${r.waktu} WIB</div>
+                      </td>
+                      <td class="py-3.5 px-4 font-medium text-slate-800">
+                        <span class="inline-flex items-center gap-1.5">
+                          <i data-lucide="${r.needs_pickup === false ? 'user-check' : 'ambulance'}" class="w-3.5 h-3.5 text-[#0D9488] shrink-0"></i>
+                          <span>${r.pickup_location || r.lokasi}</span>
+                        </span>
+                      </td>
+                      <td class="py-3.5 px-4 max-w-xs truncate text-slate-600" title="${r.keluhan}">"${r.keluhan}"</td>
+                      <td class="py-3.5 px-4">${Config.getStatusBadge(r.status)}</td>
+                      <td class="py-3.5 px-5 text-right">
+                        ${r.surat ? `
+                          <button type="button" onclick="window.MahasiswaView.openLetterByNomor('${r.surat}')" class="px-2.5 py-1 bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-600 hover:text-white rounded-lg text-[11px] font-semibold transition inline-flex items-center gap-1 font-mono">
+                            <i data-lucide="file-text" class="w-3 h-3"></i>
+                            <span>${r.surat}</span>
+                          </button>
+                        ` : '<span class="text-slate-400 text-[10px]">-</span>'}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `}
       </div>
     `;
 
@@ -926,62 +1078,135 @@ const MahasiswaView = {
     const letters = res.data || [];
 
     container.innerHTML = `
-      <div class="space-y-4 max-w-5xl mx-auto animate-fade-in-up">
+      <div class="view-section space-y-6">
         <div>
-          <h2 class="text-xl font-extrabold text-slate-900">e-Surat Sakit Anda</h2>
-          <p class="text-xs text-slate-500">Surat keterangan sakit resmi yang diterbitkan oleh dokter Klinik Pratama IT Del</p>
+          <h2 class="text-2xl font-extrabold text-slate-900">Arsip e-Surat Sakit</h2>
+          <p class="text-sm text-slate-500 mt-1">Dokumen keterangan sakit resmi terverifikasi oleh dokter Klinik Pratama IT Del.</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${letters.length === 0 ? `
-            <div class="col-span-2 bg-white rounded-2xl border border-slate-200/80 p-8 text-center text-slate-400">
-              <i data-lucide="file-question" class="w-12 h-12 text-slate-300 mx-auto mb-2"></i>
-              <p class="text-sm font-semibold text-slate-700">Belum Ada e-Surat Sakit</p>
-              <p class="text-xs text-slate-500 mt-1">Surat sakit akan muncul di sini setelah Anda diperiksa oleh dokter dan dinyatakan memerlukan istirahat.</p>
+        ${letters.length === 0 ? `
+          <div class="bg-white rounded-3xl border border-slate-200/70 shadow-soft p-8 sm:p-12 text-center">
+            <div class="w-20 h-20 mx-auto rounded-full bg-sky-50 text-sky-600 flex items-center justify-center mb-5">
+              <i data-lucide="file-badge-2" class="w-10 h-10"></i>
             </div>
-          ` : letters.map(l => `
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:shadow-xs transition space-y-4">
-              <div class="flex items-start justify-between">
-                <div>
-                  <span class="text-[10px] font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200">${l.nomor}</span>
-                  <h3 class="text-sm font-bold text-slate-900 mt-1">Surat Keterangan Sakit</h3>
-                  <div class="text-[11px] text-slate-500">Diterbitkan: ${l.issued_at || l.tanggal_terbit || '-'}</div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Belum ada e-Surat Sakit yang diterbitkan</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto">
+              e-Surat Sakit dilengkapi dengan kode verifikasi digital sehingga dapat langsung digunakan untuk keperluan izin akademik maupun keasramaan.
+            </p>
+          </div>
+        ` : `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${letters.map(l => `
+              <div class="bg-white rounded-3xl border border-slate-200/70 p-6 shadow-soft hover:shadow-card-hover transition space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-[11px] font-mono font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-lg border border-teal-200/80">${l.nomor}</span>
+                    <h3 class="text-base font-bold text-slate-900 mt-1.5">Surat Keterangan Sakit</h3>
+                    <div class="text-xs text-slate-500">Diterbitkan: ${l.issued_at || l.tanggal_terbit || '-'}</div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${(l.is_active || l.aktif) ? 'bg-teal-50 text-teal-800 border border-teal-200 flex items-center gap-1' : 'bg-slate-100 text-slate-600 border border-slate-200'}">
+                    ${(l.is_active || l.aktif) ? '<span class="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse"></span> Sedang Aktif' : 'Selesai Izin'}
+                  </span>
                 </div>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${(l.is_active || l.aktif) ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1' : 'bg-slate-100 text-slate-600 border border-slate-200'}">
-                  ${(l.is_active || l.aktif) ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Sedang Aktif' : 'Selesai Izin'}
-                </span>
-              </div>
 
-              <div class="bg-slate-50 p-3.5 rounded-xl text-xs space-y-1.5 border border-slate-100">
-                <div class="flex justify-between">
-                  <span class="text-slate-500 text-[11px]">Dokter Pemeriksa:</span>
-                  <span class="font-semibold text-slate-900">${l.dokter || 'dr. Maria Sihotang'}</span>
+                <div class="bg-slate-50/80 p-4 rounded-2xl text-xs space-y-2 border border-slate-100">
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">Dokter Pemeriksa:</span>
+                    <span class="font-semibold text-slate-900">${l.dokter || 'dr. Maria Sihotang'}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">Lama Istirahat:</span>
+                    <span class="font-bold text-teal-700">${l.lama_hari || 1} Hari</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">Periode:</span>
+                    <span class="font-medium text-slate-800">${l.mulai_izin} s.d ${l.selesai_izin}</span>
+                  </div>
+                  <div class="pt-2 border-t border-slate-200/60">
+                    <span class="text-slate-400 text-[10px] block font-bold uppercase">Diagnosis Ringkas:</span>
+                    <span class="font-medium text-slate-700 italic">"${l.keterangan || l.diagnosis || 'Izin Sakit'}"</span>
+                  </div>
                 </div>
-                <div class="flex justify-between">
-                  <span class="text-slate-500 text-[11px]">Lama Istirahat:</span>
-                  <span class="font-bold text-emerald-700">${l.lama_hari || 1} Hari</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-slate-500 text-[11px]">Periode:</span>
-                  <span class="font-medium text-slate-800">${l.mulai_izin} s.d ${l.selesai_izin}</span>
-                </div>
-                <div class="pt-1 border-t border-slate-200/60">
-                  <span class="text-slate-400 text-[10px] block font-bold uppercase">Diagnosis Ringkas:</span>
-                  <span class="font-medium text-slate-700 italic">"${l.keterangan || l.diagnosis || 'Izin Sakit'}"</span>
-                </div>
-              </div>
 
-              <div class="flex items-center gap-2 pt-1">
-                <button type="button" onclick="window.MahasiswaView.showLetterDetail(${l.id})" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1.5 shadow-2xs">
-                  <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                  <span>Lihat Surat &amp; PDF</span>
-                </button>
-                <button type="button" onclick="window.MahasiswaView.shareLetter(${l.id})" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition flex items-center gap-1" title="Bagikan link publik">
-                  <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-                </button>
+                <div class="flex items-center gap-2 pt-1">
+                  <button type="button" onclick="window.MahasiswaView.showLetterDetail(${l.id})" class="flex-1 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                    <span>Lihat Surat &amp; PDF</span>
+                  </button>
+                  <button type="button" onclick="window.MahasiswaView.shareLetter(${l.id})" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition flex items-center gap-1" title="Bagikan tautan publik">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
               </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+    `;
+
+    if (window.lucide) window.lucide.createIcons({ root: container });
+  },
+
+  renderKontak(container) {
+    container.innerHTML = `
+      <div class="view-section space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Kontak Klinik Pratama</h2>
+          <p class="text-sm text-slate-500 mt-1">Hubungi layanan darurat atau informasi umum Klinik Pratama Yayasan Del.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/70 shadow-soft hover:shadow-card-hover transition-all flex flex-col justify-between gap-4">
+            <div>
+              <div class="w-11 h-11 rounded-xl bg-teal-50 text-[#0D9488] flex items-center justify-center mb-4">
+                <i data-lucide="phone-call" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-slate-900 mb-1">Hotline Klinik Pratama</h3>
+              <p class="text-xs text-slate-500 mb-3">Untuk kondisi darurat medis dan permintaan penjemputan asrama.</p>
+              <p class="text-sm font-bold text-[#0D9488] font-mono">(0632) 331234 — Ext. 119</p>
             </div>
-          `).join('')}
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+              <a href="tel:081234567890" class="flex-1 py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold text-center transition inline-flex items-center justify-center gap-1.5">
+                <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+                <span>Telepon</span>
+              </a>
+              <a href="https://wa.me/6281234567890?text=${encodeURIComponent('Halo Klinik Pratama IT Del, saya mahasiswa membutuhkan bantuan layanan medis.')}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold text-center transition inline-flex items-center justify-center gap-1.5">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                <span>WhatsApp</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/70 shadow-soft hover:shadow-card-hover transition-all flex flex-col justify-between gap-4">
+            <div>
+              <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mb-4">
+                <i data-lucide="map-pin" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-slate-900 mb-1">Lokasi Klinik</h3>
+              <p class="text-xs text-slate-500 mb-3">Area Kampus Institut Teknologi Del, Sitoluama, Laguboti.</p>
+              <p class="text-sm font-semibold text-slate-700">Gedung Klinik Pratama Yayasan Del</p>
+            </div>
+            <div class="pt-2 border-t border-slate-100">
+              <a href="https://www.google.com/maps/search/?api=1&query=Institut+Teknologi+Del+Sitoluama+Laguboti" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold transition inline-flex items-center justify-center gap-1.5">
+                <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                <span>Buka Google Maps</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/70 shadow-soft hover:shadow-card-hover transition-all flex flex-col justify-between gap-4">
+            <div>
+              <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+                <i data-lucide="clock" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-slate-900 mb-1">Jam Operasional</h3>
+              <p class="text-xs text-slate-500 mb-3">Poliklinik Umum &amp; Konsultasi Mahasiswa.</p>
+              <p class="text-sm font-semibold text-slate-700">Senin – Sabtu, 08:00 – 20:00 WIB</p>
+            </div>
+            <div class="pt-2 border-t border-slate-100 text-xs text-slate-500">
+              Layanan penjemputan armada darurat siaga 24 jam melalui formulir lapor sakit.
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -995,6 +1220,7 @@ const MahasiswaView = {
   openEmergencyContactsModal() {
     const modalBox = document.getElementById('modal-box');
     const backdrop = document.getElementById('modal-backdrop');
+    modalBox.className = 'bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-scale-up border border-slate-200/80';
 
     modalBox.innerHTML = `
       <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between bg-emerald-50/70">
@@ -1083,107 +1309,93 @@ const MahasiswaView = {
   openRequestModal(defaultNeedsPickup = false) {
     const modalBox = document.getElementById('modal-box');
     const backdrop = document.getElementById('modal-backdrop');
+    const user = Auth.getUser() || {};
+
+    modalBox.className = 'bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200/80 overflow-hidden animate-scale-up flex flex-col max-h-[92vh]';
 
     modalBox.innerHTML = `
-      <div class="p-5 sm:p-6 border-b border-slate-100 bg-emerald-50/70 flex items-center justify-between gap-3">
+      <!-- Modal Header -->
+      <div class="px-6 py-5 bg-gradient-to-r from-teal-600 to-emerald-600 text-white flex items-center justify-between shrink-0">
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-            <i data-lucide="clipboard-plus" class="w-5 h-5"></i>
+          <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+            <i data-lucide="file-plus-2" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Form Pendaftaran Antrean Klinik</h3>
-            <p class="text-xs text-slate-600">Klinik Pratama Yayasan Del | Pilih datang mandiri atau dijemput armada</p>
+            <h3 class="font-bold text-base">Lapor Sakit &amp; Antrean Klinik</h3>
+            <p class="text-xs text-teal-50/90">${user.name || 'Mahasiswa'}${user.identifier ? ` | NIM: ${user.identifier}` : ''}</p>
           </div>
         </div>
-        <button type="button" onclick="window.App.closeModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-white transition">
+        <button type="button" onclick="window.App.closeModal()" class="p-1.5 rounded-lg hover:bg-white/20 transition-colors" aria-label="Tutup">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <form onsubmit="window.MahasiswaView.submitRequest(event)" class="p-5 sm:p-6 space-y-5 max-h-[78vh] overflow-y-auto bg-white">
+      <form onsubmit="window.MahasiswaView.submitRequest(event)" class="p-6 space-y-5 overflow-y-auto bg-white">
 
-        <!-- 1. Keluhan yang Dirasakan -->
-        <div class="space-y-2.5">
-          <label class="block text-xs sm:text-sm font-bold text-slate-800">
-            1. Keluhan yang Dirasakan <span class="text-rose-500">*</span>
-          </label>
-          <div class="flex flex-wrap gap-1.5">
-            ${this.SYMPTOM_CHIPS.map(sym => `
-              <button type="button" onclick="window.MahasiswaView.toggleSymptomChip(this, '${sym}')" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-50 text-slate-700 border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 transition">
-                + ${sym}
-              </button>
-            `).join('')}
-          </div>
-          <textarea id="req-keluhan" required rows="3" class="w-full text-xs sm:text-sm p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:outline-none placeholder-slate-400 transition" placeholder="Jelaskan gejala atau keluhan yang Anda rasakan saat ini..."></textarea>
-        </div>
-
-        <!-- 2. Pilihan Penjemputan (needs_pickup radio cards) -->
-        <div class="space-y-2.5">
-          <label class="block text-xs sm:text-sm font-bold text-slate-800">
-            2. Apakah Anda Membutuhkan Penjemputan Armada? <span class="text-rose-500">*</span>
-          </label>
+        <!-- 1. Pilihan Jenis Layanan (Radio Cards) -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Pilih Jenis Layanan</label>
           <input type="hidden" id="req-needs-pickup" value="false">
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <!-- Option A: Datang Mandiri (Default) -->
-            <button type="button" id="opt-pickup-no" onclick="window.MahasiswaView.selectPickupChoice(false)" class="text-left p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 transition space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
-                  <i data-lucide="footprints" class="w-4 h-4"></i>
-                </span>
-                <span id="badge-pickup-no" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white">Dipilih</span>
-              </div>
-              <div class="text-xs sm:text-sm font-extrabold text-slate-900">Tidak Perlu Dijemput</div>
-              <p class="text-[11px] text-slate-600 leading-relaxed">
-                Datang mandiri ke Poliklinik IT Del. Langsung terdaftar ke antrean pemeriksaan dokter.
-              </p>
+          <div class="grid grid-cols-2 gap-3">
+            <!-- Option A: Pemeriksaan Mandiri (Default) -->
+            <button type="button" id="opt-pickup-no" onclick="window.MahasiswaView.selectPickupChoice(false)" class="p-3.5 rounded-2xl border-2 border-teal-600 bg-teal-50/70 transition-all text-center flex flex-col items-center gap-1">
+              <i data-lucide="user-check" class="w-5 h-5 text-teal-600"></i>
+              <span class="block text-xs font-bold text-slate-800">Pemeriksaan Mandiri</span>
+              <span class="block text-[10px] text-slate-500">Datang ke klinik</span>
+              <span id="badge-pickup-no" class="mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-600 text-white">Dipilih</span>
             </button>
 
-            <!-- Option B: Perlu Dijemput Armada / Ambulans -->
-            <button type="button" id="opt-pickup-yes" onclick="window.MahasiswaView.selectPickupChoice(true)" class="text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/30 transition space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center" id="icon-pickup-yes">
-                  <i data-lucide="ambulance" class="w-4 h-4"></i>
-                </span>
-                <span id="badge-pickup-yes" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">Pilih</span>
-              </div>
-              <div class="text-xs sm:text-sm font-extrabold text-slate-900">Perlu Dijemput Armada / Ambulans</div>
-              <p class="text-[11px] text-slate-600 leading-relaxed">
-                Kirim sinyal penjemputan ke Driver siaga di titik lokasi kampus/asrama Anda.
-              </p>
+            <!-- Option B: Penjemputan Asrama -->
+            <button type="button" id="opt-pickup-yes" onclick="window.MahasiswaView.selectPickupChoice(true)" class="p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-300 hover:bg-teal-50/30 transition-all text-center flex flex-col items-center gap-1">
+              <i data-lucide="ambulance" class="w-5 h-5 text-slate-500"></i>
+              <span class="block text-xs font-bold text-slate-800">Penjemputan Asrama</span>
+              <span class="block text-[10px] text-slate-500">Layanan armada klinik</span>
+              <span id="badge-pickup-yes" class="mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">Pilih</span>
             </button>
           </div>
         </div>
 
-        <!-- 3. Conditional Lokasi Penjemputan Dropdown (Hidden unless Perlu Dijemput is selected) -->
-        <div id="req-pickup-location-wrapper" class="hidden p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/90 space-y-3">
+        <!-- 2. Conditional Dropdown Lokasi Asrama (Hanya muncul saat Penjemputan Asrama) -->
+        <div id="req-pickup-location-wrapper" class="hidden space-y-3">
           <div>
-            <label for="req-pickup-location" class="block text-xs sm:text-sm font-bold text-slate-800 mb-1.5">
-              3. Pilih Titik Lokasi Penjemputan <span class="text-rose-500">*</span>
-            </label>
-            <div class="relative">
-              <select id="req-pickup-location" onchange="window.MahasiswaView.handlePickupLocationChange(this.value)" class="w-full text-xs sm:text-sm pl-3.5 pr-9 py-3 bg-white border border-slate-300 rounded-xl text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:outline-none font-medium">
-                <option value="">-- Pilih titik lokasi penjemputan --</option>
-                ${this.PICKUP_LOCATIONS.map(loc => `<option value="${loc}">${loc}</option>`).join('')}
-              </select>
-            </div>
+            <label for="req-pickup-location" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Lokasi Asrama <span class="text-rose-500">*</span></label>
+            <select id="req-pickup-location" onchange="window.MahasiswaView.handlePickupLocationChange(this.value)" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600">
+              <option value="">-- Pilih lokasi asrama --</option>
+              ${this.PICKUP_LOCATIONS.map(loc => `<option value="${loc}">${loc}</option>`).join('')}
+            </select>
           </div>
 
           <!-- Conditional Free-Text when "Lainnya" is chosen -->
           <div id="req-pickup-custom-wrapper" class="hidden space-y-1.5">
-            <label for="req-pickup-location-custom" class="block text-xs font-bold text-slate-700">
+            <label for="req-pickup-location-custom" class="block text-xs font-bold text-slate-600">
               Tuliskan Lokasi Spesifik Anda <span class="text-rose-500">*</span>
             </label>
-            <input type="text" id="req-pickup-location-custom" class="w-full text-xs sm:text-sm px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:outline-none" placeholder="Contoh: Depan Laboratorium FITE, Gazebo Danau, Asrama Silo Kamar 204...">
+            <input type="text" id="req-pickup-location-custom" class="w-full text-sm px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 focus:outline-none" placeholder="Contoh: Depan Laboratorium FITE, Gazebo Danau, Kamar 204...">
           </div>
         </div>
 
-        <!-- Submit Controls -->
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-          <button type="button" onclick="window.App.closeModal()" class="px-4 h-11 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Batal</button>
-          <button type="submit" id="submit-req-btn" class="px-6 h-11 text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm transition flex items-center gap-2">
-            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-            <span id="submit-req-label">Daftar Antrean Klinik</span>
+        <!-- 3. Keluhan Kesehatan -->
+        <div class="space-y-2">
+          <label for="req-keluhan" class="block text-xs font-bold uppercase tracking-wider text-slate-500">Keluhan Kesehatan <span class="text-rose-500">*</span></label>
+          <div class="flex flex-wrap gap-1.5">
+            ${this.SYMPTOM_CHIPS.map(sym => `
+              <button type="button" onclick="window.MahasiswaView.toggleSymptomChip(this, '${sym}')" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-50 text-slate-600 border border-slate-200 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800 transition">
+                + ${sym}
+              </button>
+            `).join('')}
+          </div>
+          <textarea id="req-keluhan" rows="3" required placeholder="Contoh: Demam sejak semalam, pusing, dan batuk ringan..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 resize-none"></textarea>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+          <button type="button" onclick="window.App.closeModal()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors">
+            Batal
+          </button>
+          <button type="submit" id="submit-req-btn" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-bold hover:bg-teal-700 active:scale-[0.98] transition-all shadow-sm">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span id="submit-req-label">Kirim Laporan</span>
           </button>
         </div>
 
@@ -1205,12 +1417,12 @@ const MahasiswaView = {
 
     if (isActive) {
       btn.setAttribute('data-selected', 'false');
-      btn.className = 'px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-50 text-slate-700 border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 transition';
+      btn.className = 'px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-50 text-slate-600 border border-slate-200 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800 transition';
       const cleaned = current.split(',').map(s => s.trim()).filter(s => s && s.toLowerCase() !== symptomText.toLowerCase()).join(', ');
       textarea.value = cleaned;
     } else {
       btn.setAttribute('data-selected', 'true');
-      btn.className = 'px-3 py-1.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white border border-emerald-600 transition';
+      btn.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-teal-600 text-white border border-teal-600 transition';
       textarea.value = current ? `${current}, ${symptomText}` : symptomText;
     }
   },
@@ -1228,23 +1440,39 @@ const MahasiswaView = {
     if (hidden) hidden.value = needsPickup ? 'true' : 'false';
 
     if (needsPickup) {
-      if (optYes) optYes.className = 'text-left p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 transition space-y-1.5';
-      if (optNo) optNo.className = 'text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/30 transition space-y-1.5';
-      if (badgeYes) { badgeYes.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white'; badgeYes.textContent = 'Dipilih'; }
-      if (badgeNo) { badgeNo.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500'; badgeNo.textContent = 'Pilih'; }
+      if (optYes) {
+        optYes.className = 'p-3.5 rounded-2xl border-2 border-teal-600 bg-teal-50/70 transition-all text-center flex flex-col items-center gap-1';
+        const ic = optYes.querySelector('svg, i');
+        if (ic) ic.setAttribute('class', 'w-5 h-5 text-teal-600');
+      }
+      if (optNo) {
+        optNo.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-300 hover:bg-teal-50/30 transition-all text-center flex flex-col items-center gap-1';
+        const ic = optNo.querySelector('svg, i');
+        if (ic) ic.setAttribute('class', 'w-5 h-5 text-slate-500');
+      }
+      if (badgeYes) { badgeYes.className = 'mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-600 text-white'; badgeYes.textContent = 'Dipilih'; }
+      if (badgeNo) { badgeNo.className = 'mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500'; badgeNo.textContent = 'Pilih'; }
       if (locWrap) locWrap.classList.remove('hidden');
       if (locSelect) locSelect.required = true;
-      if (submitLabel) submitLabel.textContent = 'Daftar & Minta Penjemputan';
+      if (submitLabel) submitLabel.textContent = 'Kirim Laporan';
     } else {
-      if (optNo) optNo.className = 'text-left p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 transition space-y-1.5';
-      if (optYes) optYes.className = 'text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/30 transition space-y-1.5';
-      if (badgeNo) { badgeNo.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white'; badgeNo.textContent = 'Dipilih'; }
-      if (badgeYes) { badgeYes.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500'; badgeYes.textContent = 'Pilih'; }
+      if (optNo) {
+        optNo.className = 'p-3.5 rounded-2xl border-2 border-teal-600 bg-teal-50/70 transition-all text-center flex flex-col items-center gap-1';
+        const ic = optNo.querySelector('svg, i');
+        if (ic) ic.setAttribute('class', 'w-5 h-5 text-teal-600');
+      }
+      if (optYes) {
+        optYes.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-300 hover:bg-teal-50/30 transition-all text-center flex flex-col items-center gap-1';
+        const ic = optYes.querySelector('svg, i');
+        if (ic) ic.setAttribute('class', 'w-5 h-5 text-slate-500');
+      }
+      if (badgeNo) { badgeNo.className = 'mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-600 text-white'; badgeNo.textContent = 'Dipilih'; }
+      if (badgeYes) { badgeYes.className = 'mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500'; badgeYes.textContent = 'Pilih'; }
       if (locWrap) locWrap.classList.add('hidden');
       if (locSelect) locSelect.required = false;
       const customInput = document.getElementById('req-pickup-location-custom');
       if (customInput) customInput.required = false;
-      if (submitLabel) submitLabel.textContent = 'Daftar Antrean Klinik';
+      if (submitLabel) submitLabel.textContent = 'Kirim Laporan';
     }
   },
 
@@ -1364,9 +1592,10 @@ const MahasiswaView = {
   displayLetterModal(letter) {
     const modalBox = document.getElementById('modal-box');
     const backdrop = document.getElementById('modal-backdrop');
+    modalBox.className = 'bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-scale-up border border-slate-200/80';
 
     modalBox.innerHTML = `
-      <div class="p-4 bg-emerald-700 text-white flex items-center justify-between">
+      <div class="p-4 bg-gradient-to-r from-teal-600 to-emerald-600 text-white flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="flex items-center gap-2">
             <i data-lucide="file-check" class="w-5 h-5 text-emerald-200"></i>

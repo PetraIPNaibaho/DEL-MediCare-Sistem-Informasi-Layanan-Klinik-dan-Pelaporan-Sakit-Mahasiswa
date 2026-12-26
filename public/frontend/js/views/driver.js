@@ -1,15 +1,98 @@
 /**
- * DEL-MediCare - Driver View
- * Unified Soft Healthcare Mint-Emerald & Slate Daylight UI
- * Features: Soft Green Daylight Dispatch Command, Koordinator Driver & Armada Search/Filter,
- * In-App Room Chat Konfirmasi Penjemputan, Batch Queue, Active Pickup & Return Manager.
+ * DEL-MediCare - Driver / Operasional Armada Medis View
+ * Modern Clean Medical Teal UI (Plus Jakarta Sans, Lucide Icons, #0D9488, #F4F8FA)
+ * Features: Staged Batch Pickup Control, Passenger Checklist & Room Chat,
+ * Return-to-Dormitory Queue, Capacity Progress Bar, and Trip History.
  */
 
 const DriverView = {
   currentTab: 'dashboard',
-  fleetData: [],
-  fleetQuery: '',
-  fleetStatusFilter: 'ALL',
+  navBadges: { batches: 0, return: 0 },
+
+  PICKED_STATUSES: [
+    'PICKED_UP',
+    'AT_CLINIC',
+    'WAITING_EXAM',
+    'IN_EXAMINATION',
+    'EXAM_COMPLETED',
+    'SICK_CONFIRMED',
+    'E_SICK_LETTER_ISSUED',
+    'RETURN_PENDING',
+    'RETURNED',
+    'COMPLETED'
+  ],
+
+  isMemberPicked(req) {
+    return this.PICKED_STATUSES.includes((req?.status || '').toUpperCase());
+  },
+
+  getBatchUiStatus(batch, pickedCount = 0, totalMembers = 0) {
+    const status = (batch?.status || '').toUpperCase();
+    const allPicked = totalMembers > 0 && pickedCount === totalMembers;
+
+    if (['ACCEPTED', 'DRIVER_ACCEPTED', 'ASSIGNED'].includes(status)) {
+      return {
+        label: 'Menunggu Keberangkatan',
+        badgeClass: 'bg-sky-50 text-sky-800 border-sky-200',
+        dotClass: 'bg-sky-500'
+      };
+    }
+
+    if (['ON_TRIP', 'IN_TRANSIT'].includes(status)) {
+      if (allPicked) {
+        return {
+          label: 'Semua Naik Armada',
+          badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+          dotClass: 'bg-emerald-500 animate-pulse'
+        };
+      }
+      return {
+        label: 'Menjemput Mahasiswa',
+        badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+        dotClass: 'bg-amber-500 animate-pulse'
+      };
+    }
+
+    if (status === 'AT_CLINIC') {
+      return {
+        label: 'Tiba di Klinik Pratama',
+        badgeClass: 'bg-teal-50 text-teal-800 border-teal-200',
+        dotClass: 'bg-teal-500'
+      };
+    }
+
+    if (status === 'RETURNING') {
+      return {
+        label: 'Mengantar Pulang',
+        badgeClass: 'bg-sky-50 text-sky-800 border-sky-200',
+        dotClass: 'bg-sky-500 animate-pulse'
+      };
+    }
+
+    if (status === 'COMPLETED') {
+      return {
+        label: 'Selesai',
+        badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        dotClass: 'bg-emerald-500'
+      };
+    }
+
+    return {
+      label: batch?.status_label || 'Menunggu Driver',
+      badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
+      dotClass: 'bg-slate-400'
+    };
+  },
+
+  syncBadges(batchCount, returnCount) {
+    this.navBadges = {
+      batches: Number(batchCount || 0),
+      return: Number(returnCount || 0)
+    };
+    if (window.App && typeof window.App.updateNavBadges === 'function') {
+      window.App.updateNavBadges(this.navBadges);
+    }
+  },
 
   async render(container, tab = 'dashboard', isSilent = false, extraParam = null) {
     this.currentTab = tab;
@@ -18,7 +101,7 @@ const DriverView = {
     if (!isSilent) {
       container.innerHTML = `
         <div class="flex items-center justify-center min-h-[300px]">
-          <div class="w-8 h-8 border-4 border-[#35539E] border-t-transparent rounded-full animate-spin"></div>
+          <div class="w-8 h-8 border-4 border-[#0D9488] border-t-transparent rounded-full animate-spin"></div>
         </div>
       `;
     }
@@ -40,11 +123,13 @@ const DriverView = {
         return;
       }
       container.innerHTML = `
-        <div class="bg-white border border-rose-200 rounded-2xl p-6 text-center max-w-lg mx-auto shadow-xs">
-          <i data-lucide="alert-circle" class="w-10 h-10 text-rose-500 mx-auto mb-2"></i>
-          <h3 class="text-sm font-bold text-slate-900">Gagal Memuat Data Operasional Driver</h3>
-          <p class="text-xs text-slate-600 mt-1 mb-4">${err.message}</p>
-          <button type="button" onclick="window.DriverView.render(document.getElementById('app-view'), '${tab}')" class="px-5 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-semibold hover:bg-emerald-700 transition">Coba Lagi</button>
+        <div class="bg-white border border-rose-200 rounded-3xl p-8 text-center max-w-lg mx-auto shadow-soft">
+          <div class="w-14 h-14 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="alert-circle" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">Gagal Memuat Data Operasional Driver</h3>
+          <p class="text-xs text-slate-600 mt-1 mb-5">${err.message}</p>
+          <button type="button" onclick="window.DriverView.render(document.getElementById('app-view'), '${tab}')" class="px-5 py-2.5 bg-teal-600 text-white rounded-xl text-xs font-bold hover:bg-teal-700 transition">Coba Lagi</button>
         </div>
       `;
       if (window.lucide) window.lucide.createIcons({ root: container });
@@ -53,181 +138,262 @@ const DriverView = {
 
   getNavItems() {
     return [
-      { id: 'dashboard', label: 'Dashboard', icon: 'layout-grid' },
-      { id: 'batches', label: 'Antrean Batch', icon: 'layers' },
-      { id: 'return', label: 'Pengembalian', icon: 'rotate-ccw' },
+      { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+      { id: 'batches', label: 'Antrean Batch', icon: 'layers', badge: this.navBadges.batches },
+      { id: 'return', label: 'Pengembalian', icon: 'rotate-ccw', badge: this.navBadges.return },
       { id: 'history', label: 'Riwayat Perjalanan', icon: 'history' }
     ];
   },
 
   /**
-   * Dashboard Driver — 2-Column Dispatch & Fleet Operations Layout
-   * Left: Active Batch Queue & Live Route Status (start trip, mark picked up, arrive at clinic)
-   * Right: Return-to-Dormitory Queue & Armada Status
+   * Dashboard Driver — Operational Header, 4 KPI Cards, Asymmetric 7/5 Grid
    */
   async renderDashboard(container) {
     const res = await Api.get('/driver/dashboard');
-    const data = res.data;
+    const data = res.data || {};
     const stats = data.stats || {};
-    const activeBatch = data.batch_aktif;
+    const activeBatch = data.batch_aktif || null;
     const activeMembers = activeBatch ? (activeBatch.anggota || activeBatch.requests || []) : [];
-    const pickedCount = activeMembers.filter(r =>
-      ['PICKED_UP', 'AT_CLINIC', 'WAITING_EXAM', 'IN_EXAMINATION', 'EXAM_COMPLETED', 'SICK_CONFIRMED', 'E_SICK_LETTER_ISSUED', 'RETURN_PENDING', 'RETURNED', 'COMPLETED']
-        .includes((r.status || '').toUpperCase())
-    ).length;
-
-    this.fleetData = Array.isArray(data.fleet) && data.fleet.length > 0 ? data.fleet : [
-      {
-        id: 1,
-        name: 'Pak Hendra Putra',
-        identifier: 'DRV-001',
-        unit: 'Armada Shuttle DEL #01',
-        role_title: 'Koordinator Driver',
-        is_coordinator: true,
-        status: activeBatch ? 'ON_TRIP' : 'STANDBY',
-        status_label: activeBatch ? 'Sedang Bertugas' : 'Standby di Pool',
-        active_batch: activeBatch?.label || null,
-        phone: '0812-3456-7890'
-      },
-      {
-        id: 2,
-        name: 'Pak Petra',
-        identifier: 'DRV-002',
-        unit: 'Armada Shuttle DEL #02',
-        role_title: 'Driver Armada Medis',
-        is_coordinator: false,
-        status: 'STANDBY',
-        status_label: 'Standby di Pool',
-        active_batch: null,
-        phone: '0812-3456-7892'
-      }
-    ];
+    const capacity = activeBatch?.kapasitas || stats.kapasitas || 5;
+    const pickedCount = activeMembers.filter(r => this.isMemberPicked(r)).length;
+    const unpickedMembers = activeMembers.filter(r => !this.isMemberPicked(r));
+    const allPicked = activeMembers.length > 0 && pickedCount === activeMembers.length;
 
     let pendingBatches = [];
     let returnBatch = null;
     let returnStudents = [];
+    let returnTriggerActive = false;
+
     try {
       const [bRes, retRes] = await Promise.all([
         Api.get('/driver/batches').catch(() => ({ data: [] })),
         Api.get('/driver/return-trip').catch(() => ({ data: null }))
       ]);
-      pendingBatches = (bRes.data || []).filter(b => ['PENDING', 'OPEN'].includes((b.status || '').toUpperCase()) && !b.driver_id);
+      pendingBatches = (bRes.data || []).filter(b =>
+        ['PENDING', 'OPEN'].includes((b.status || '').toUpperCase()) && !b.driver_id
+      );
       if (retRes && retRes.data) {
         returnBatch = retRes.data.batch || null;
         returnStudents = retRes.data.siap_dipulangkan || [];
+        returnTriggerActive = !!retRes.data.trigger_aktif;
       }
     } catch (e) {}
 
+    const batchBadgeCount = (Number(stats.batch_aktif || 0)) + pendingBatches.length;
+    this.syncBadges(batchBadgeCount, returnStudents.length);
+
     const batchStatus = (activeBatch?.status || '').toUpperCase();
-    const allPicked = activeMembers.length > 0 && pickedCount === activeMembers.length;
+    const isAccepted = ['ACCEPTED', 'DRIVER_ACCEPTED', 'ASSIGNED'].includes(batchStatus);
+    const isOnTrip = ['ON_TRIP', 'IN_TRANSIT'].includes(batchStatus);
+    const isAtClinic = batchStatus === 'AT_CLINIC';
+    const isReturning = batchStatus === 'RETURNING';
+    const batchUi = activeBatch ? this.getBatchUiStatus(activeBatch, pickedCount, activeMembers.length) : null;
+    const progressPct = Math.min(100, Math.round((pickedCount / Math.max(1, capacity)) * 100));
+
+    const returnBatchStatus = (returnBatch?.status || '').toUpperCase();
+    const isReturnAtClinic = returnBatchStatus === 'AT_CLINIC';
+    const isReturnInProgress = returnBatchStatus === 'RETURNING';
 
     container.innerHTML = `
-      <div class="space-y-5 animate-fade-in-up">
+      <div class="view-section space-y-6 sm:space-y-8">
 
-        <!-- Header & Compact KPI Strip -->
-        <div class="bg-white rounded-lg border border-[#E2E8F0] p-5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <h2 class="text-xl font-bold text-[#1E293B] tracking-tight">
-              ${activeBatch ? `Rute Aktif: ${activeBatch.label}` : 'Operasional Armada Medis'}
-            </h2>
-            <p class="text-xs text-[#64748B] mt-0.5">
+        <!-- 1. COMPACT OPERATIONAL HEADER -->
+        <section class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/70 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden">
+          <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-teal-50/70 pointer-events-none"></div>
+          <div class="relative z-10 space-y-1.5">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              ${activeBatch ? `Operasional Armada Medis &mdash; ${activeBatch.label}` : 'Operasional Armada Medis'}
+            </h1>
+            <p class="text-sm text-slate-500 max-w-2xl">
               Pantau penjemputan aktif, konfirmasi kedatangan di klinik, dan antrean kepulangan ke asrama.
             </p>
           </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
-            <div class="px-3.5 py-2.5 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0]">
-              <div class="text-[10px] font-semibold uppercase text-[#64748B]">Batch Aktif</div>
-              <div class="text-base font-bold font-mono text-[#35539E] mt-0.5">${stats.batch_aktif ? stats.batch_aktif_label : 'Standby'}</div>
-            </div>
-            <div class="px-3.5 py-2.5 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0]">
-              <div class="text-[10px] font-semibold uppercase text-[#64748B]">Terjemput</div>
-              <div class="text-base font-bold font-mono text-[#1E293B] mt-0.5">${pickedCount} / ${activeMembers.length || 5}</div>
-            </div>
-            <div class="px-3.5 py-2.5 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0] cursor-pointer hover:border-[#35539E]" onclick="window.App.switchTab('return')">
-              <div class="text-[10px] font-semibold uppercase text-[#64748B]">Siap Pulang</div>
-              <div class="text-base font-bold font-mono text-amber-600 mt-0.5">${returnStudents.length} Mahasiswa</div>
-            </div>
-            <div class="px-3.5 py-2.5 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0]">
-              <div class="text-[10px] font-semibold uppercase text-[#64748B]">Selesai Hari Ini</div>
-              <div class="text-base font-bold font-mono text-emerald-700 mt-0.5">${stats.trip_hari_ini || 0} Perjalanan</div>
-            </div>
+          <div class="relative z-10 shrink-0">
+            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold border ${activeBatch ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">
+              <span class="w-2 h-2 rounded-full ${activeBatch ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'}"></span>
+              ${activeBatch ? 'Bertugas' : 'Siaga'}
+            </span>
           </div>
-        </div>
+        </section>
 
-        <!-- 2-COLUMN DISPATCH & FLEET OPERATIONS LAYOUT -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- 2. 4-COLUMN KPI SUMMARY CARDS -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+
+          <!-- Card 1: Batch Aktif -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-soft hover:shadow-card-hover transition-all duration-200 group">
+            <div class="flex items-start justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Batch Aktif</span>
+              <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="layers" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="text-2xl font-extrabold text-slate-900 mb-1 ${activeBatch ? 'font-mono' : ''}">${activeBatch ? activeBatch.label : 'Standby'}</div>
+            <p class="text-xs font-medium text-slate-500">${activeBatch && batchUi ? batchUi.label : 'Armada dalam status siaga'}</p>
+          </div>
+
+          <!-- Card 2: Terjemput -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-soft hover:shadow-card-hover transition-all duration-200 group">
+            <div class="flex items-start justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Terjemput</span>
+              <div class="w-10 h-10 rounded-xl bg-teal-50 text-[#0D9488] flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="text-2xl font-extrabold text-slate-900 mb-1 font-mono">${pickedCount} / ${capacity}</div>
+            <p class="text-xs font-medium text-slate-500">Kapasitas maks. ${capacity} mahasiswa per batch</p>
+          </div>
+
+          <!-- Card 3: Siap Pulang -->
+          <div onclick="window.App.switchTab('return')" class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-soft hover:shadow-card-hover hover:border-teal-200 transition-all duration-200 group cursor-pointer">
+            <div class="flex items-start justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Siap Pulang</span>
+              <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="home" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="text-2xl font-extrabold text-slate-900 mb-1">${returnStudents.length} Mahasiswa</div>
+            <p class="text-xs font-medium text-slate-500">${returnStudents.length > 0 ? 'Menunggu diantar ke asrama' : 'Belum ada pasien siap pulang'}</p>
+          </div>
+
+          <!-- Card 4: Selesai Hari Ini -->
+          <div onclick="window.App.switchTab('history')" class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-soft hover:shadow-card-hover hover:border-teal-200 transition-all duration-200 group cursor-pointer">
+            <div class="flex items-start justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Selesai Hari Ini</span>
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="text-2xl font-extrabold text-slate-900 mb-1">${stats.trip_hari_ini || 0} Perjalanan</div>
+            <p class="text-xs font-medium text-slate-500">Total perjalanan tercatat hari ini</p>
+          </div>
+
+        </section>
+
+        <!-- 3. ASYMMETRIC 2-COLUMN MAIN CONTENT GRID (7/5 Split) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
           <!-- LEFT COLUMN (7 Cols): Antrean Penjemputan Aktif -->
-          <section class="lg:col-span-7 bg-white rounded-lg border border-[#E2E8F0] shadow-2xs overflow-hidden">
-            <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between gap-2 bg-[#F4F6F9]/60">
-              <div>
-                <h3 class="text-sm font-bold text-[#1E293B]">Antrean Penjemputan Aktif</h3>
-                <p class="text-[11px] text-[#64748B]">Mulai penjemputan, konfirmasi mahasiswa naik, dan catat kedatangan di Klinik Pratama.</p>
+          <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/70 shadow-soft overflow-hidden">
+            <div class="px-6 py-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-teal-50 text-[#0D9488] flex items-center justify-center shrink-0">
+                  <i data-lucide="ambulance" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h2 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Antrean Penjemputan Aktif</h2>
+                  <p class="text-xs text-slate-500 mt-0.5">Kelola keberangkatan, konfirmasi penumpang naik, dan tiba di klinik.</p>
+                </div>
               </div>
-              <button type="button" onclick="window.App.switchTab('batches')" class="text-xs font-semibold text-[#35539E] hover:underline shrink-0">
+              <button type="button" onclick="window.App.switchTab('batches')" class="shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[#0D9488] bg-teal-50 hover:bg-teal-100 transition-colors">
                 Lihat Semua Batch
               </button>
             </div>
 
-            <div class="p-5 space-y-4">
+            <div class="p-6 space-y-5">
               ${activeBatch ? `
-                <!-- Active Route Control Bar -->
-                <div class="p-4 rounded-lg bg-[#EEF2FB]/70 border border-[#DCE5F7] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <div class="flex items-center gap-2">
-                      <span class="px-2 py-0.5 rounded bg-[#35539E] text-white text-[11px] font-mono font-bold">${activeBatch.label}</span>
-                      <span class="text-xs font-semibold text-[#35539E]">${activeBatch.status_label || batchStatus}</span>
+                <!-- Active Batch Status & Staged Action Control Bar -->
+                <div class="p-5 rounded-2xl bg-teal-50/60 border border-teal-100 space-y-4">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="space-y-1.5">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-teal-600 text-white text-xs font-mono font-bold">${activeBatch.label}</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${batchUi.badgeClass}">
+                          <span class="w-1.5 h-1.5 rounded-full ${batchUi.dotClass}"></span>
+                          ${batchUi.label}
+                        </span>
+                      </div>
+                      <p class="text-xs text-slate-600">
+                        ${pickedCount} dari ${activeMembers.length} mahasiswa sudah naik armada (kapasitas maks. ${capacity} penumpang).
+                      </p>
                     </div>
-                    <p class="text-xs text-[#64748B] mt-1">${pickedCount} dari ${activeMembers.length} mahasiswa sudah berada di kendaraan.</p>
+
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                      ${isAccepted ? `
+                        <button type="button" onclick="window.DriverView.startBatch(${activeBatch.id})" class="px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl shadow-sm transition inline-flex items-center gap-1.5">
+                          <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                          <span>Mulai Penjemputan</span>
+                        </button>
+                      ` : isOnTrip && unpickedMembers.length > 0 ? `
+                        <button type="button" onclick='window.DriverView.pickupAllStudents(${JSON.stringify(unpickedMembers.map(m => m.id))})' class="px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl shadow-sm transition inline-flex items-center gap-1.5">
+                          <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                          <span>Konfirmasi Semua Naik</span>
+                        </button>
+                      ` : isOnTrip && allPicked ? `
+                        <button type="button" onclick="window.DriverView.arriveClinic(${activeBatch.id})" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition inline-flex items-center gap-1.5">
+                          <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                          <span>Tiba di Klinik Pratama</span>
+                        </button>
+                      ` : isAtClinic ? `
+                        <button type="button" onclick="window.App.switchTab('return')" class="px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl shadow-sm transition inline-flex items-center gap-1.5">
+                          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                          <span>Buka Pengembalian</span>
+                        </button>
+                      ` : isReturning ? `
+                        <button type="button" onclick="window.DriverView.completeReturnTrip(${activeBatch.id})" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition inline-flex items-center gap-1.5">
+                          <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                          <span>Selesai</span>
+                        </button>
+                      ` : ''}
+                    </div>
                   </div>
-                  <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    ${batchStatus === 'DRIVER_ACCEPTED' || batchStatus === 'ASSIGNED' ? `
-                      <button type="button" onclick="window.DriverView.startBatch(${activeBatch.id})" class="px-4 h-9 bg-[#35539E] hover:bg-[#2B468B] text-white text-xs font-semibold rounded-md transition flex items-center gap-1.5">
-                        <i data-lucide="play" class="w-3.5 h-3.5"></i>
-                        <span>Mulai Penjemputan</span>
-                      </button>
-                    ` : ''}
-                    <button type="button" onclick="window.DriverView.arriveClinic(${activeBatch.id})" class="px-4 h-9 ${allPicked ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300'} text-xs font-semibold rounded-md transition flex items-center gap-1.5">
-                      <i data-lucide="flag" class="w-3.5 h-3.5"></i>
-                      <span>Tiba di Klinik</span>
-                    </button>
+
+                  <!-- Capacity Progress Bar -->
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                      <span>Progres Penjemputan Armada</span>
+                      <span class="font-mono text-teal-700">${pickedCount} / ${capacity} (${progressPct}%)</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-teal-100">
+                      <div class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full transition-all duration-300" style="width: ${progressPct}%"></div>
+                    </div>
                   </div>
                 </div>
 
-                <!-- Passenger Stop Checklist -->
-                <div class="space-y-2.5">
+                <!-- Passenger List -->
+                <div class="space-y-3">
                   ${activeMembers.map((r, idx) => {
-                    const rStatus = (r.status || '').toUpperCase();
-                    const isPicked = ['PICKED_UP', 'AT_CLINIC', 'WAITING_EXAM', 'IN_EXAMINATION', 'EXAM_COMPLETED', 'SICK_CONFIRMED', 'E_SICK_LETTER_ISSUED', 'RETURN_PENDING', 'RETURNED', 'COMPLETED'].includes(rStatus);
+                    const isPicked = this.isMemberPicked(r);
                     const sName = r.nama || r.student?.name || 'Mahasiswa';
+                    const sNim = r.nim || r.student?.identifier || '-';
                     const sLoc = r.pickup_location || r.lokasi || '-';
+                    const sKeluhan = r.keluhan || '-';
+
                     return `
-                      <div class="p-3.5 rounded-lg border ${isPicked ? 'bg-emerald-50/50 border-emerald-200' : 'bg-[#F4F6F9] border-[#E2E8F0]'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="space-y-0.5 min-w-0">
-                          <div class="flex items-center gap-2">
-                            <span class="w-6 h-6 rounded bg-white border border-[#E2E8F0] text-[#35539E] font-mono font-bold text-[11px] flex items-center justify-center shrink-0">#${idx + 1}</span>
-                            <span class="text-xs sm:text-sm font-bold text-[#1E293B] truncate">${sName}</span>
-                            <span class="text-[11px] font-mono text-[#64748B]">(${r.nim || r.student?.identifier || '-'})</span>
+                      <div class="p-4 rounded-2xl border ${isPicked ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50/70 border-slate-200/80'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1 min-w-0">
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg ${isPicked ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-[#0D9488]'} font-mono font-bold text-[11px] flex items-center justify-center shrink-0">
+                              ${idx + 1}
+                            </span>
+                            <span class="text-sm font-bold text-slate-900 truncate">${sName}</span>
+                            <span class="text-xs font-mono text-slate-500">(${sNim})</span>
                           </div>
-                          <div class="text-xs text-[#64748B] flex items-center gap-1">
-                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#35539E] shrink-0"></i>
-                            <span class="truncate">${sLoc}</span>
+                          <div class="text-xs text-slate-600 flex items-center gap-1.5">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#0D9488] shrink-0"></i>
+                            <span class="truncate font-medium">${sLoc}</span>
                           </div>
+                          <p class="text-[11px] text-slate-500 italic truncate">"${sKeluhan}"</p>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                          <button type="button" onclick="window.PickupChat.open(${r.id}, '${sName.replace(/'/g, "\\'")} • ${sLoc.replace(/'/g, "\\'")}')" class="px-3 h-8 bg-white hover:bg-[#EEF2FB] text-[#35539E] border border-[#CBD5E1] text-xs font-semibold rounded-md transition flex items-center gap-1">
+
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                          <button type="button" onclick="window.PickupChat.open(${r.id}, '${sName.replace(/'/g, "\\'")} • ${sLoc.replace(/'/g, "\\'")}')" class="px-3 py-2 bg-white hover:bg-teal-50 text-[#0D9488] border border-teal-200 text-xs font-semibold rounded-xl transition inline-flex items-center gap-1.5">
                             <i data-lucide="message-square-text" class="w-3.5 h-3.5"></i>
                             <span>Chat</span>
                           </button>
-                          ${!isPicked ? `
-                            <button type="button" onclick="window.DriverView.pickupStudent(${r.id})" class="px-3 h-8 bg-[#35539E] hover:bg-[#2B468B] text-white text-xs font-semibold rounded-md transition flex items-center gap-1">
+
+                          ${isPicked ? `
+                            <span class="px-3 py-2 bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold rounded-xl inline-flex items-center gap-1.5">
+                              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                              <span>Sudah Naik</span>
+                            </span>
+                          ` : isOnTrip ? `
+                            <button type="button" onclick="window.DriverView.pickupStudent(${r.id})" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl shadow-sm transition inline-flex items-center gap-1.5">
                               <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                              <span>Naik</span>
+                              <span>Konfirmasi Mahasiswa Naik</span>
                             </button>
                           ` : `
-                            <span class="px-2.5 h-8 bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-semibold rounded-md inline-flex items-center gap-1">
-                              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Di Armada
+                            <span class="px-3 py-2 bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold rounded-xl">
+                              Menunggu Berangkat
                             </span>
                           `}
                         </div>
@@ -240,71 +406,122 @@ const DriverView = {
                 <div class="space-y-3">
                   ${pendingBatches.slice(0, 4).map(b => {
                     const members = b.anggota || b.requests || [];
+                    const bCap = b.kapasitas || 5;
+                    const bPct = Math.min(100, Math.round((members.length / Math.max(1, bCap)) * 100));
                     return `
-                      <div class="p-4 rounded-lg border border-[#E2E8F0] bg-[#F4F6F9]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                          <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded bg-[#EEF2FB] text-[#35539E] border border-[#DCE5F7] text-[11px] font-mono font-bold">${b.label}</span>
-                            <span class="text-xs font-semibold text-[#1E293B]">${members.length} / ${b.kapasitas || 5} Mahasiswa</span>
+                      <div class="p-4 rounded-2xl border border-slate-200/80 bg-slate-50/70 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div class="space-y-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                              <span class="px-2.5 py-0.5 rounded-lg bg-teal-50 text-[#0D9488] border border-teal-200 text-xs font-mono font-bold">${b.label}</span>
+                              <span class="text-xs font-semibold text-slate-700">${members.length} / ${bCap} Mahasiswa</span>
+                            </div>
+                            <p class="text-xs text-slate-500 truncate">
+                              ${members.map(m => m.pickup_location || m.lokasi).filter(Boolean).slice(0, 2).join(' | ') || 'Area Asrama Kampus IT Del'}
+                            </p>
                           </div>
-                          <p class="text-xs text-[#64748B] mt-1">
-                            ${members.map(m => m.pickup_location || m.lokasi).filter(Boolean).slice(0, 2).join(' • ') || 'Area Asrama Kampus IT Del'}
-                          </p>
+                          <button type="button" onclick="window.DriverView.acceptBatch(${b.id})" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl shadow-sm transition shrink-0">
+                            Ambil Batch
+                          </button>
                         </div>
-                        <button type="button" onclick="window.DriverView.acceptBatch(${b.id})" class="px-4 h-9 bg-[#35539E] hover:bg-[#2B468B] text-white text-xs font-semibold rounded-md transition shrink-0">
-                          Ambil Batch
-                        </button>
+                        <div class="w-full h-1.5 bg-white rounded-full overflow-hidden border border-slate-200/70">
+                          <div class="h-full bg-teal-500 rounded-full" style="width: ${bPct}%"></div>
+                        </div>
                       </div>
                     `;
                   }).join('')}
                 </div>
               ` : `
-                <div class="py-10 text-center space-y-2">
-                  <div class="w-11 h-11 rounded-lg bg-[#EEF2FB] text-[#35539E] flex items-center justify-center mx-auto">
-                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                <!-- Clean Empty State -->
+                <div class="py-10 px-4 text-center flex flex-col items-center justify-center">
+                  <div class="w-20 h-20 rounded-full bg-teal-50/80 border border-teal-100 flex items-center justify-center text-[#0D9488] mb-5">
+                    <i data-lucide="shield-check" class="w-10 h-10 stroke-[1.75]"></i>
                   </div>
-                  <p class="text-sm font-semibold text-[#1E293B]">Tidak ada batch penjemputan aktif. Armada dalam status siaga.</p>
-                  <p class="text-xs text-[#64748B] max-w-sm mx-auto">Permintaan penjemputan akan muncul otomatis saat mahasiswa mengajukan penjemputan dari asrama.</p>
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-1.5">
+                    Tidak ada batch penjemputan aktif.
+                  </h3>
+                  <p class="text-sm text-slate-500 max-w-md leading-relaxed">
+                    Armada dalam status siaga. Permintaan penjemputan baru akan tampil otomatis saat mahasiswa mengajukan penjemputan dari asrama.
+                  </p>
                 </div>
               `}
             </div>
-          </section>
-
-          <!-- RIGHT COLUMN (5 Cols): Return-to-Dormitory Queue & Armada Status -->
-          <div class="lg:col-span-5 space-y-5">
-
-            <!-- Return-to-Dormitory Queue -->
-            <section class="bg-white rounded-lg border border-[#E2E8F0] shadow-2xs overflow-hidden">
-              <div class="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F4F6F9]/60">
-                <h3 class="text-sm font-bold text-[#1E293B]">Antrean Kepulangan ke Asrama</h3>
-                <button type="button" onclick="window.App.switchTab('return')" class="text-xs font-semibold text-[#35539E] hover:underline">Lihat Detail</button>
-              </div>
-              <div class="p-4 space-y-3">
-                ${returnStudents.length === 0 ? `
-                  <p class="text-xs text-[#64748B] text-center py-4">Belum ada pasien selesai periksa yang menunggu diantar pulang.</p>
-                ` : `
-                  <div class="space-y-2">
-                    ${returnStudents.slice(0, 4).map(s => `
-                      <div class="p-3 rounded-md bg-[#F4F6F9] border border-[#E2E8F0] flex items-center justify-between gap-2 text-xs">
-                        <div class="min-w-0">
-                          <div class="font-semibold text-[#1E293B] truncate">${s.nama || s.student?.name || 'Mahasiswa'}</div>
-                          <div class="text-[11px] text-[#64748B] truncate">${s.asrama || s.pickup_location || 'Asrama IT Del'}</div>
-                        </div>
-                        <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold shrink-0">Siap Pulang</span>
-                      </div>
-                    `).join('')}
-                  </div>
-                  ${returnBatch ? `
-                    <button type="button" onclick="window.App.switchTab('return')" class="w-full h-9 bg-[#35539E] hover:bg-[#2B468B] text-white text-xs font-semibold rounded-md transition">
-                      Kelola Pengantaran Pulang (${returnStudents.length} Mahasiswa)
-                    </button>
-                  ` : ''}
-                `}
-              </div>
-            </section>
-
           </div>
-        </div>
+
+          <!-- RIGHT COLUMN (5 Cols): Antrean Kepulangan ke Asrama -->
+          <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/70 shadow-soft p-6 flex flex-col justify-between gap-5">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h2 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Antrean Kepulangan ke Asrama</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Pasien selesai pemeriksaan yang menunggu diantar pulang.</p>
+                  </div>
+                </div>
+                <button type="button" onclick="window.App.switchTab('return')" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#0D9488] bg-teal-50 hover:bg-teal-100 transition-colors">
+                  Lihat Detail
+                </button>
+              </div>
+
+              ${returnStudents.length === 0 ? `
+                <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-7 text-center flex flex-col items-center justify-center">
+                  <div class="w-14 h-14 rounded-2xl bg-white border border-slate-200/70 shadow-sm flex items-center justify-center text-slate-400 mb-4">
+                    <i data-lucide="rotate-ccw" class="w-7 h-7 stroke-[1.75]"></i>
+                  </div>
+                  <p class="text-sm font-bold text-slate-800 mb-1">
+                    Belum ada pasien selesai periksa yang menunggu diantar pulang.
+                  </p>
+                  <p class="text-xs text-slate-500 leading-relaxed max-w-xs">
+                    Daftar kepulangan muncul otomatis setelah dokter menyelesaikan pemeriksaan di klinik.
+                  </p>
+                </div>
+              ` : `
+                <div class="space-y-2.5">
+                  ${returnStudents.slice(0, 5).map(s => {
+                    const sName = s.nama || s.student?.name || 'Mahasiswa';
+                    const sNim = s.nim || s.student?.identifier || '-';
+                    const sDest = s.asrama || s.pickup_location || s.lokasi || 'Asrama IT Del';
+                    return `
+                      <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/70 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                          <div class="text-sm font-bold text-slate-900 truncate">${sName}</div>
+                          <div class="text-[11px] font-mono text-slate-500">${sNim}</div>
+                          <div class="text-xs text-teal-700 font-medium flex items-center gap-1 mt-0.5 truncate">
+                            <i data-lucide="map-pin" class="w-3 h-3 shrink-0"></i>
+                            <span class="truncate">${sDest}</span>
+                          </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold shrink-0">
+                          ${isReturnInProgress ? 'Dalam Pengantaran' : 'Siap Pulang'}
+                        </span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+
+            ${returnBatch && returnStudents.length > 0 ? `
+              <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+                ${isReturnAtClinic ? `
+                  <button type="button" onclick="window.DriverView.startReturnTrip(${returnBatch.id})" ${!returnTriggerActive ? 'disabled' : ''} class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition inline-flex items-center justify-center gap-1.5 shadow-sm ${returnTriggerActive ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">
+                    <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                    <span>Antar Pulang ke Asrama</span>
+                  </button>
+                ` : isReturnInProgress ? `
+                  <button type="button" onclick="window.DriverView.completeReturnTrip(${returnBatch.id})" class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition inline-flex items-center justify-center gap-1.5 shadow-sm">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                    <span>Selesai</span>
+                  </button>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+
+        </section>
 
       </div>
     `;
@@ -312,188 +529,148 @@ const DriverView = {
     if (window.lucide) window.lucide.createIcons({ root: container });
   },
 
-  renderFleetCardsHtml() {
-    const q = (this.fleetQuery || '').trim().toLowerCase();
-    const st = this.fleetStatusFilter || 'ALL';
-
-    const filtered = (this.fleetData || []).filter(item => {
-      if (st !== 'ALL' && item.status !== st) return false;
-      if (q) {
-        const hay = `${item.name} ${item.unit} ${item.identifier} ${item.role_title}`.toLowerCase();
-        return hay.includes(q);
-      }
-      return true;
-    });
-
-    if (filtered.length === 0) {
-      return `
-        <div class="col-span-2 py-6 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-slate-100">
-          Tidak ditemukan driver atau armada yang cocok dengan pencarian Anda.
-        </div>
-      `;
-    }
-
-    return filtered.map(d => {
-      const isStandby = d.status === 'STANDBY';
-      return `
-        <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs font-extrabold text-slate-900 truncate">${d.name}</span>
-              ${d.is_coordinator ? `<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">Koordinator</span>` : ''}
-            </div>
-            <div class="text-[11px] font-semibold text-emerald-700 truncate mt-0.5">${d.unit}</div>
-            <div class="text-[10px] text-slate-500 font-mono">${d.identifier} &bull; ${d.phone || '-'}</div>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border shrink-0 ${isStandby ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
-            ${isStandby ? 'Standby' : (d.active_batch || 'Bertugas')}
-          </span>
-        </div>
-      `;
-    }).join('');
-  },
-
-  setFleetQuery(val) {
-    this.fleetQuery = val || '';
-    const listEl = document.getElementById('fleet-roster-list');
-    if (listEl) listEl.innerHTML = this.renderFleetCardsHtml();
-  },
-
-  setFleetStatusFilter(status) {
-    this.fleetStatusFilter = status;
-    const listEl = document.getElementById('fleet-roster-list');
-    if (listEl) listEl.innerHTML = this.renderFleetCardsHtml();
-
-    const filterWrap = document.getElementById('fleet-status-filters');
-    if (filterWrap) {
-      const labels = { ALL: 'Semua', STANDBY: 'Standby', ON_TRIP: 'Bertugas' };
-      filterWrap.innerHTML = ['ALL', 'STANDBY', 'ON_TRIP'].map(st => {
-        const active = this.fleetStatusFilter === st;
-        return `
-          <button type="button" onclick="window.DriverView.setFleetStatusFilter('${st}')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold border transition ${active ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50 hover:text-emerald-800'}">
-            ${labels[st]}
-          </button>
-        `;
-      }).join('');
-    }
-  },
-
   /**
-   * Tab: Batch Queue (Soft Daylight UI)
+   * Tab: Antrean Batch (Capacity Progress Bar & Batch Details — No Fleet Roster)
    */
   async renderBatches(container) {
     const res = await Api.get('/driver/batches');
     const batches = res.data || [];
     const currentUser = Auth.getUser();
+    this.syncBadges(batches.length, this.navBadges.return);
+
+    const primaryBatch = batches[0] || null;
+    const primaryMembers = primaryBatch ? (primaryBatch.anggota || primaryBatch.requests || []) : [];
+    const primaryCap = primaryBatch?.kapasitas || 5;
+    const primaryPct = Math.min(100, Math.round((primaryMembers.length / Math.max(1, primaryCap)) * 100));
 
     container.innerHTML = `
-      <div class="space-y-5 max-w-5xl mx-auto animate-fade-in-up">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="view-section space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Antrean Batch Penjemputan</h2>
-            <p class="text-xs text-slate-500">Pilih batch evakuasi asrama untuk memulai penjemputan armada</p>
+            <h2 class="text-2xl font-extrabold text-slate-900">Antrean Batch Penjemputan</h2>
+            <p class="text-sm text-slate-500 mt-1">Pilih batch penjemputan asrama dan pantau kapasitas armada (maksimal 5 penumpang per batch).</p>
           </div>
-          <button type="button" onclick="window.DriverView.render(document.getElementById('app-view'), 'batches')" class="px-4 h-10 bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-2 border border-slate-200 transition self-start sm:self-auto">
+          <button type="button" onclick="window.DriverView.render(document.getElementById('app-view'), 'batches')" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-teal-50 text-slate-700 hover:text-[#0D9488] rounded-xl text-xs font-bold border border-slate-200 transition shadow-sm self-start sm:self-auto">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
             <span>Segarkan Antrean</span>
           </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${batches.length === 0 ? `
-            <div class="col-span-2 bg-white rounded-2xl border border-slate-200/80 p-10 text-center text-slate-500 space-y-2 shadow-2xs">
-              <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
-                <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+        <!-- Capacity Progress Overview Card -->
+        <div class="bg-white rounded-3xl border border-slate-200/70 shadow-soft p-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-teal-50 text-[#0D9488] flex items-center justify-center">
+                <i data-lucide="users" class="w-5 h-5"></i>
               </div>
-              <h3 class="text-base font-bold text-slate-900">Semua Batch Selesai Ditangani</h3>
-              <p class="text-xs text-slate-500">Tidak ada batch penjemputan baru yang menunggu saat ini.</p>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Kapasitas Armada Per Batch</h3>
+                <p class="text-xs text-slate-500">
+                  ${primaryBatch ? `Batch prioritas: ${primaryBatch.label}` : 'Tidak ada batch aktif saat ini (0 / 5 terisi).'}
+                </p>
+              </div>
             </div>
-          ` : batches.map(b => {
-            const bStatus = (b.status || '').toUpperCase();
-            const isMine = (b.driver_id && b.driver_id === currentUser?.id) || (b.driver && b.driver === currentUser?.name);
-            const isPending = (bStatus === 'PENDING' || bStatus === 'OPEN') && !b.driver_id;
-            const members = b.anggota || b.requests || [];
+            <span class="px-3 py-1 rounded-full bg-teal-50 text-[#0D9488] border border-teal-200/70 text-xs font-mono font-bold">
+              ${primaryMembers.length} / ${primaryCap} Penumpang
+            </span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full transition-all duration-300" style="width: ${primaryPct}%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500 font-medium">
+            <span>0 Penumpang</span>
+            <span>Maksimal 5 penumpang per batch</span>
+          </div>
+        </div>
 
-            return `
-              <div class="bg-white rounded-2xl border ${isMine ? 'border-emerald-400 ring-1 ring-emerald-200' : 'border-slate-200/80'} p-5 space-y-4 shadow-2xs">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <span class="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">${b.label}</span>
-                    <h3 class="text-base font-extrabold text-slate-900 mt-1">Status: ${b.status_label || b.status}</h3>
-                    <div class="text-xs text-slate-500 mt-0.5">Kapasitas: <strong class="text-slate-900">${members.length} / ${b.kapasitas || 5} Mahasiswa</strong></div>
-                  </div>
-                  <span class="px-3 py-1 rounded-full text-xs font-bold border ${isMine ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-emerald-50 text-emerald-800 border-emerald-200'}">
-                    ${isMine ? 'Tugas Anda' : 'Siap Diambil'}
-                  </span>
-                </div>
+        ${batches.length === 0 ? `
+          <div class="bg-white rounded-3xl border border-slate-200/70 shadow-soft p-10 sm:p-12 text-center space-y-3">
+            <div class="w-20 h-20 rounded-full bg-teal-50/80 border border-teal-100 text-[#0D9488] flex items-center justify-center mx-auto">
+              <i data-lucide="check-circle-2" class="w-10 h-10 stroke-[1.75]"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Semua Batch Selesai Ditangani</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto">Tidak ada batch penjemputan baru yang menunggu saat ini.</p>
+          </div>
+        ` : `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${batches.map(b => {
+              const bStatus = (b.status || '').toUpperCase();
+              const isMine = (b.driver_id && b.driver_id === currentUser?.id) || (b.driver && b.driver === currentUser?.name);
+              const isPending = (bStatus === 'PENDING' || bStatus === 'OPEN') && !b.driver_id;
+              const isAccepted = ['ACCEPTED', 'DRIVER_ACCEPTED', 'ASSIGNED'].includes(bStatus);
+              const members = b.anggota || b.requests || [];
+              const cap = b.kapasitas || 5;
+              const pct = Math.min(100, Math.round((members.length / Math.max(1, cap)) * 100));
+              const pickedCount = members.filter(m => this.isMemberPicked(m)).length;
+              const ui = this.getBatchUiStatus(b, pickedCount, members.length);
 
-                <div class="bg-slate-50 p-3.5 rounded-xl space-y-2.5 text-xs border border-slate-100">
-                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Target Lokasi &amp; Daftar Mahasiswa:</span>
-                  ${members.map(m => `
-                    <div class="flex justify-between items-start gap-2 border-b border-slate-200/60 pb-2 last:border-0 last:pb-0">
-                      <div class="min-w-0">
-                        <strong class="text-slate-900">${m.nama || m.student?.name}</strong>
-                        <span class="text-slate-500 font-mono text-[10px]">(${m.nim || m.student?.identifier})</span>
-                        <div class="text-[11px] text-slate-500 italic truncate">"${m.keluhan || '-'}"</div>
+              return `
+                <div class="bg-white rounded-3xl border ${isMine ? 'border-teal-400 ring-1 ring-teal-200' : 'border-slate-200/70'} p-6 space-y-4 shadow-soft flex flex-col justify-between">
+                  <div class="space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                      <div>
+                        <span class="text-xs font-mono font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-lg border border-teal-200">${b.label}</span>
+                        <h3 class="text-base font-extrabold text-slate-900 mt-1.5">${ui.label}</h3>
                       </div>
-                      <span class="text-emerald-700 font-bold flex items-center gap-1 shrink-0 text-[11px]">
-                        <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${m.pickup_location || m.lokasi}
+                      <span class="px-3 py-1 rounded-full text-[11px] font-bold border shrink-0 ${isMine ? 'bg-teal-600 text-white border-teal-600' : 'bg-teal-50 text-teal-800 border-teal-200'}">
+                        ${isMine ? 'Tugas Anda' : 'Siap Diambil'}
                       </span>
                     </div>
-                  `).join('')}
+
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between text-xs text-slate-600 font-medium">
+                        <span>Kapasitas Terisi</span>
+                        <span class="font-mono font-bold text-slate-900">${members.length} / ${cap} Mahasiswa</span>
+                      </div>
+                      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full" style="width: ${pct}%"></div>
+                      </div>
+                    </div>
+
+                    <div class="bg-slate-50/80 p-4 rounded-2xl space-y-2.5 text-xs border border-slate-100">
+                      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Daftar Penumpang &amp; Titik Jemput</span>
+                      ${members.map(m => `
+                        <div class="flex justify-between items-start gap-2 border-b border-slate-200/60 pb-2 last:border-0 last:pb-0">
+                          <div class="min-w-0">
+                            <strong class="text-slate-900">${m.nama || m.student?.name || 'Mahasiswa'}</strong>
+                            <span class="text-slate-500 font-mono text-[10px]">(${m.nim || m.student?.identifier || '-'})</span>
+                            <div class="text-[11px] text-slate-500 italic truncate">"${m.keluhan || '-'}"</div>
+                          </div>
+                          <span class="text-teal-700 font-semibold flex items-center gap-1 shrink-0 text-[11px]">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                            <span>${m.pickup_location || m.lokasi || '-'}</span>
+                          </span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <div class="pt-1 flex flex-wrap gap-2">
+                    ${isPending ? `
+                      <button type="button" onclick="window.DriverView.acceptBatch(${b.id})" class="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition inline-flex items-center justify-center gap-2">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Ambil Tugas Penjemputan</span>
+                      </button>
+                    ` : isMine && isAccepted ? `
+                      <button type="button" onclick="window.DriverView.startBatch(${b.id})" class="flex-1 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-sm transition inline-flex items-center justify-center gap-1.5">
+                        <i data-lucide="play" class="w-4 h-4"></i>
+                        <span>Mulai Penjemputan</span>
+                      </button>
+                      <button type="button" onclick="window.App.switchTab('dashboard')" class="py-2.5 px-4 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-bold text-xs rounded-xl transition">
+                        Lihat di Dashboard
+                      </button>
+                    ` : isMine ? `
+                      <button type="button" onclick="window.App.switchTab('dashboard')" class="w-full py-2.5 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-bold text-xs sm:text-sm rounded-xl transition inline-flex items-center justify-center gap-2">
+                        <i data-lucide="navigation" class="w-4 h-4"></i>
+                        <span>Lihat di Dashboard</span>
+                      </button>
+                    ` : ''}
+                  </div>
                 </div>
-
-                <div class="pt-1">
-                  ${isPending ? `
-                    <button type="button" onclick="window.DriverView.acceptBatch(${b.id})" class="w-full h-11 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition flex items-center justify-center gap-2">
-                      <i data-lucide="check" class="w-4 h-4"></i>
-                      <span>Ambil Tugas Penjemputan</span>
-                    </button>
-                  ` : isMine ? `
-                    <button type="button" onclick="window.App.switchTab('trip')" class="w-full h-11 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-2">
-                      <i data-lucide="navigation" class="w-4 h-4"></i>
-                      <span>Buka Panel Penjemputan Aktif</span>
-                    </button>
-                  ` : ''}
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-
-        <!-- Status Ketersediaan Armada & Koordinator Driver -->
-        <div id="driver-fleet-section" class="bg-white rounded-lg border border-[#E2E8F0] p-5 shadow-2xs space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 class="text-base font-bold text-[#1E293B]">Cari Koordinator Driver &amp; Armada</h3>
-              <p class="text-xs text-[#64748B]">Pantau ketersediaan driver dan unit shuttle medis kampus secara langsung</p>
-            </div>
-            <div class="flex items-center gap-1.5" id="fleet-status-filters">
-              ${['ALL', 'STANDBY', 'ON_TRIP'].map(st => {
-                const labels = { ALL: 'Semua', STANDBY: 'Standby', ON_TRIP: 'Bertugas' };
-                const active = this.fleetStatusFilter === st;
-                return `
-                  <button type="button" onclick="window.DriverView.setFleetStatusFilter('${st}')" class="px-3 py-1.5 rounded-md text-[11px] font-semibold border transition ${active ? 'bg-[#35539E] text-white border-[#35539E]' : 'bg-white text-slate-600 border-slate-200 hover:bg-[#EEF2FB] hover:text-[#35539E]'}">
-                    ${labels[st]}
-                  </button>
-                `;
-              }).join('')}
-            </div>
+              `;
+            }).join('')}
           </div>
-
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-              <i data-lucide="search" class="w-4 h-4"></i>
-            </div>
-            <input type="text" id="fleet-search-input" value="${this.fleetQuery}" oninput="window.DriverView.setFleetQuery(this.value)"
-              class="w-full text-xs sm:text-sm pl-10 pr-4 py-2.5 bg-white border border-[#CBD5E1] rounded-md text-[#1E293B] placeholder-slate-400 focus:ring-2 focus:ring-[#35539E]/20 focus:border-[#35539E] focus:outline-none transition"
-              placeholder="Cari nama driver, koordinator, ID, atau unit armada (misal: Shuttle DEL #01)...">
-          </div>
-
-          <div id="fleet-roster-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            ${this.renderFleetCardsHtml()}
-          </div>
-        </div>
+        `}
       </div>
     `;
 
@@ -501,7 +678,7 @@ const DriverView = {
   },
 
   /**
-   * Tab: Active Pickup (Soft Daylight + Room Chat Konfirmasi Penjemputan)
+   * Tab: Active Pickup (Retained for deep-link compatibility, aligned to medical teal)
    */
   async renderTrip(container, batchId = null) {
     const url = batchId ? `/driver/trip?batch_id=${batchId}` : '/driver/trip';
@@ -511,13 +688,13 @@ const DriverView = {
 
     if (!batch && allActive.length === 0) {
       container.innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-8 text-center max-w-lg mx-auto space-y-4 shadow-2xs">
-          <div class="w-14 h-14 bg-emerald-50 border border-emerald-200 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto">
-            <i data-lucide="navigation-off" class="w-7 h-7"></i>
+        <div class="view-section bg-white rounded-3xl border border-slate-200/70 p-10 text-center max-w-lg mx-auto space-y-4 shadow-soft">
+          <div class="w-16 h-16 bg-teal-50 border border-teal-100 text-[#0D9488] rounded-full flex items-center justify-center mx-auto">
+            <i data-lucide="navigation-off" class="w-8 h-8"></i>
           </div>
           <h3 class="text-base font-bold text-slate-900">Tidak Ada Penjemputan Aktif</h3>
           <p class="text-xs text-slate-500">Silakan ambil batch penjemputan terlebih dahulu dari menu Antrean Batch.</p>
-          <button type="button" onclick="window.App.switchTab('batches')" class="px-5 h-10 bg-emerald-600 text-white font-bold text-xs rounded-xl hover:bg-emerald-700 shadow-xs transition">Buka Antrean Batch</button>
+          <button type="button" onclick="window.App.switchTab('batches')" class="px-5 py-2.5 bg-teal-600 text-white font-bold text-xs rounded-xl hover:bg-teal-700 shadow-sm transition">Buka Antrean Batch</button>
         </div>
       `;
       if (window.lucide) window.lucide.createIcons({ root: container });
@@ -525,136 +702,124 @@ const DriverView = {
     }
 
     const requests = batch.anggota || batch.requests || [];
+    const pickedCount = requests.filter(r => this.isMemberPicked(r)).length;
+    const unpicked = requests.filter(r => !this.isMemberPicked(r));
     const bStatus = (batch.status || '').toUpperCase();
-    const isAccepted = bStatus === 'ACCEPTED';
-    const isInTrip = bStatus === 'ON_TRIP' || bStatus === 'IN_TRANSIT';
+    const isAccepted = ['ACCEPTED', 'DRIVER_ACCEPTED', 'ASSIGNED'].includes(bStatus);
+    const isInTrip = ['ON_TRIP', 'IN_TRANSIT'].includes(bStatus);
     const isAtClinic = bStatus === 'AT_CLINIC';
+    const ui = this.getBatchUiStatus(batch, pickedCount, requests.length);
 
     container.innerHTML = `
-      <div class="max-w-4xl mx-auto space-y-5 animate-fade-in-up">
-
+      <div class="view-section max-w-4xl mx-auto space-y-6">
         ${allActive.length > 1 ? `
-          <div class="bg-white border border-slate-200/80 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+          <div class="bg-white border border-slate-200/70 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-soft">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-bold text-slate-600 uppercase">Penjemputan Aktif (${allActive.length}):</span>
               ${allActive.map(b => {
                 const isSelected = batch && b.id === batch.id;
                 return `
                   <button type="button" onclick="window.DriverView.renderTrip(document.getElementById('app-view'), ${b.id})"
-                    class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${isSelected ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'}">
+                    class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${isSelected ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-teal-50 hover:text-teal-800'}">
                     <span>${b.label}</span>
                     <span class="text-[10px] opacity-90">(${b.status_label || b.status})</span>
                   </button>
                 `;
               }).join('')}
             </div>
-            <button type="button" onclick="window.App.switchTab('batches')" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold border border-emerald-200 transition flex items-center gap-1.5">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              <span>Ambil Batch Lain</span>
-            </button>
           </div>
         ` : ''}
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <span class="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">${batch.label}</span>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Kontrol Penjemputan Aktif</h2>
+            <span class="text-xs font-mono font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-lg border border-teal-200">${batch.label}</span>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-1.5">Kontrol Penjemputan Aktif</h2>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="window.App.switchTab('batches')" class="px-3.5 h-10 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-emerald-200 transition">
-              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-              <span>Antrean Batch</span>
+            <button type="button" onclick="window.App.switchTab('batches')" class="px-3.5 py-2 bg-teal-50 hover:bg-teal-100 text-teal-800 rounded-xl text-xs font-bold border border-teal-200 transition">
+              Antrean Batch
             </button>
-            <button type="button" onclick="window.DriverView.renderTrip(document.getElementById('app-view'), ${batch.id})" class="px-3.5 h-10 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-slate-200 transition">
+            <button type="button" onclick="window.DriverView.renderTrip(document.getElementById('app-view'), ${batch.id})" class="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-slate-200 transition">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
               <span>Segarkan</span>
             </button>
           </div>
         </div>
 
-        <!-- Operational Action Card (Soft Emerald Daylight) -->
-        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-5 sm:p-6 shadow-2xs">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Langkah Operasional Driver</span>
-              <h3 class="text-lg font-extrabold text-slate-900 mt-0.5">
-                ${isAccepted ? 'Batch Diterima — Mulai Menjemput ke Lokasi' : isInTrip ? 'Sedang Dalam Perjalanan Menjemput Mahasiswa' : isAtClinic ? 'Tiba di Poliklinik IT Del' : (batch.status_label || batch.status)}
-              </h3>
-              <p class="text-xs text-slate-600 mt-1">
-                ${isAccepted ? 'Tekan "Mulai Menjemput" untuk mengirim notifikasi perjalanan ke mahasiswa.' : isInTrip ? 'Konfirmasi via Pesan Penjemputan, tandai "Mahasiswa Naik", lalu klik "Tiba di Klinik".' : 'Seluruh mahasiswa telah diserahkan ke perawat/dokter klinik.'}
-              </p>
-            </div>
+        <div class="bg-teal-50/70 border border-teal-200 rounded-3xl p-6 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${ui.badgeClass}">
+              <span class="w-1.5 h-1.5 rounded-full ${ui.dotClass}"></span>
+              ${ui.label}
+            </span>
+            <p class="text-xs text-slate-600 mt-2">${pickedCount} dari ${requests.length} mahasiswa sudah berada di armada.</p>
+          </div>
 
-            <div class="shrink-0 flex items-center gap-2">
-              ${isAccepted ? `
-                <button type="button" onclick="window.DriverView.startBatch(${batch.id})" class="px-5 h-11 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition flex items-center gap-2">
-                  <i data-lucide="play" class="w-4 h-4"></i>
-                  <span>Mulai Menjemput</span>
-                </button>
-              ` : isInTrip ? `
-                <button type="button" onclick="window.DriverView.arriveClinic(${batch.id})" class="px-5 h-11 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition flex items-center gap-2">
-                  <i data-lucide="check-check" class="w-4 h-4"></i>
-                  <span>Tiba di Klinik</span>
-                </button>
-              ` : isAtClinic ? `
-                <button type="button" onclick="window.App.switchTab('return')" class="px-5 h-11 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition flex items-center gap-2">
-                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                  <span>Buka Antrean Kepulangan</span>
-                </button>
-              ` : ''}
-            </div>
+          <div class="shrink-0 flex flex-wrap items-center gap-2">
+            ${isAccepted ? `
+              <button type="button" onclick="window.DriverView.startBatch(${batch.id})" class="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-sm transition inline-flex items-center gap-2">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span>Mulai Penjemputan</span>
+              </button>
+            ` : isInTrip && unpicked.length > 0 ? `
+              <button type="button" onclick='window.DriverView.pickupAllStudents(${JSON.stringify(unpicked.map(m => m.id))})' class="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-sm transition inline-flex items-center gap-2">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>Konfirmasi Semua Naik</span>
+              </button>
+            ` : isInTrip ? `
+              <button type="button" onclick="window.DriverView.arriveClinic(${batch.id})" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition inline-flex items-center gap-2">
+                <i data-lucide="flag" class="w-4 h-4"></i>
+                <span>Tiba di Klinik Pratama</span>
+              </button>
+            ` : isAtClinic ? `
+              <button type="button" onclick="window.App.switchTab('return')" class="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-sm transition inline-flex items-center gap-2">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>Buka Pengembalian</span>
+              </button>
+            ` : ''}
           </div>
         </div>
 
-        <!-- Passenger Check-in List + Room Chat -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-extrabold text-slate-900">Daftar Penjemputan Mahasiswa (${requests.length} Orang)</h3>
-            <span class="text-xs text-slate-500">Klik Pesan untuk konfirmasi langsung</span>
-          </div>
-
+        <div class="bg-white rounded-3xl border border-slate-200/70 p-6 shadow-soft space-y-4">
+          <h3 class="text-base font-extrabold text-slate-900">Daftar Penjemputan Mahasiswa (${requests.length} Orang)</h3>
           <div class="space-y-3">
             ${requests.map((r, idx) => {
-              const rStatus = (r.status || '').toUpperCase();
-              const isPickedUp = ['PICKED_UP', 'AT_CLINIC', 'WAITING_EXAM', 'IN_EXAMINATION', 'EXAM_COMPLETED', 'SICK_CONFIRMED', 'E_SICK_LETTER_ISSUED', 'RETURN_PENDING', 'RETURNED', 'COMPLETED'].includes(rStatus);
+              const isPickedUp = this.isMemberPicked(r);
               const sName = r.nama || r.student?.name || 'Mahasiswa';
               const sLoc = r.pickup_location || r.lokasi || '-';
-
               return `
                 <div class="p-4 rounded-2xl border ${isPickedUp ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50/70 border-slate-200/80'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div class="space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
-                      <span class="w-7 h-7 rounded-lg ${isPickedUp ? 'bg-emerald-600 text-white' : 'bg-emerald-100 text-emerald-900 border border-emerald-200'} font-bold text-xs flex items-center justify-center font-mono">
+                      <span class="w-7 h-7 rounded-lg ${isPickedUp ? 'bg-emerald-600 text-white' : 'bg-teal-50 text-[#0D9488] border border-teal-200'} font-bold text-xs flex items-center justify-center font-mono">
                         ${idx + 1}
                       </span>
                       <strong class="text-slate-900 text-sm">${sName}</strong>
                       <span class="text-xs font-mono text-slate-500">(${r.nim || r.student?.identifier || '-'})</span>
                     </div>
-                    <div class="text-xs text-slate-700 font-semibold flex items-center gap-1.5">
-                      <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600"></i>
+                    <div class="text-xs text-slate-600 font-medium flex items-center gap-1.5">
+                      <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#0D9488]"></i>
                       <span>${sLoc}</span>
                     </div>
                     <div class="text-xs text-slate-500 italic">"${r.keluhan || '-'}"</div>
                   </div>
-
                   <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <button type="button" onclick="window.PickupChat.open(${r.id}, '${sName.replace(/'/g, "\\'")} • ${sLoc.replace(/'/g, "\\'")}')" class="px-3.5 h-10 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-2xs">
-                      <i data-lucide="message-square-text" class="w-4 h-4 text-emerald-600"></i>
-                      <span>Pesan</span>
+                    <button type="button" onclick="window.PickupChat.open(${r.id}, '${sName.replace(/'/g, "\\'")} • ${sLoc.replace(/'/g, "\\'")}')" class="px-3.5 py-2 bg-white hover:bg-teal-50 text-[#0D9488] border border-teal-200 font-bold text-xs rounded-xl transition inline-flex items-center gap-1.5">
+                      <i data-lucide="message-square-text" class="w-4 h-4"></i>
+                      <span>Chat</span>
                     </button>
-
                     ${!isPickedUp && isInTrip ? `
-                      <button type="button" onclick="window.DriverView.pickupStudent(${r.id})" class="px-4 h-10 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-1.5">
+                      <button type="button" onclick="window.DriverView.pickupStudent(${r.id})" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-sm transition inline-flex items-center gap-1.5">
                         <i data-lucide="check" class="w-4 h-4"></i>
-                        <span>Mahasiswa Naik</span>
+                        <span>Konfirmasi Mahasiswa Naik</span>
                       </button>
                     ` : isPickedUp ? `
-                      <div class="px-4 h-10 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold flex items-center gap-1.5">
-                        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
-                        <span>Sudah di Mobil</span>
-                      </div>
+                      <span class="px-4 py-2 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+                        <span>Sudah Naik</span>
+                      </span>
                     ` : `
-                      <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold">Siap Jemput</span>
+                      <span class="px-3 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold">Menunggu Berangkat</span>
                     `}
                   </div>
                 </div>
@@ -662,7 +827,6 @@ const DriverView = {
             }).join('')}
           </div>
         </div>
-
       </div>
     `;
 
@@ -670,25 +834,27 @@ const DriverView = {
   },
 
   /**
-   * Tab: Return Trip Manager (Soft Daylight UI)
+   * Tab: Pengembalian ke Asrama
    */
   async renderReturnTrip(container) {
     const res = await Api.get('/driver/return-trip');
     const returnData = res.data;
+    const students = returnData?.siap_dipulangkan || [];
+    this.syncBadges(this.navBadges.batches, students.length);
 
     if (!returnData || !returnData.batch) {
       container.innerHTML = `
-        <div class="max-w-4xl mx-auto space-y-5 animate-fade-in-up">
+        <div class="view-section space-y-6">
           <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Pengelolaan Kepulangan ke Asrama</h2>
-            <p class="text-xs text-slate-500">Pengantaran kembali mahasiswa yang telah selesai diperiksa dokter ke asrama</p>
+            <h2 class="text-2xl font-extrabold text-slate-900">Pengembalian ke Asrama</h2>
+            <p class="text-sm text-slate-500 mt-1">Daftar mahasiswa yang telah selesai diperiksa dan menunggu diantar kembali ke asrama.</p>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-10 text-center text-slate-500 space-y-2 shadow-2xs">
-            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
-              <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
+          <div class="bg-white rounded-3xl border border-slate-200/70 shadow-soft p-10 sm:p-12 text-center space-y-3">
+            <div class="w-20 h-20 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+              <i data-lucide="home" class="w-10 h-10 stroke-[1.75]"></i>
             </div>
-            <h3 class="text-base font-bold text-slate-900">Belum Ada Antrean Kepulangan Aktif</h3>
-            <p class="text-xs text-slate-500 max-w-md mx-auto">
+            <h3 class="text-lg font-bold text-slate-900">Belum Ada Antrean Kepulangan Aktif</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto">
               Mahasiswa saat ini masih dalam proses pemeriksaan di klinik. Begitu selesai diperiksa, mereka akan muncul di daftar pengantaran pulang ini.
             </p>
           </div>
@@ -699,8 +865,7 @@ const DriverView = {
     }
 
     const batchInfo = returnData.batch;
-    const students = returnData.siap_dipulangkan || [];
-    const triggerAktif = returnData.trigger_aktif;
+    const triggerAktif = !!returnData.trigger_aktif;
     const finishedCount = returnData.selesai_diperiksa || 0;
     const neededCount = returnData.ambang_trigger || 1;
     const batchStatus = (batchInfo.status || '').toUpperCase();
@@ -708,58 +873,65 @@ const DriverView = {
     const isReturning = batchStatus === 'RETURNING';
 
     container.innerHTML = `
-      <div class="max-w-4xl mx-auto space-y-5 animate-fade-in-up">
-        <div class="flex items-center justify-between">
+      <div class="view-section space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Pengelolaan Kepulangan ke Asrama</h2>
-            <p class="text-xs text-slate-500">Antar pulang mahasiswa yang telah selesai pemeriksaan ke asrama</p>
+            <h2 class="text-2xl font-extrabold text-slate-900">Pengembalian ke Asrama</h2>
+            <p class="text-sm text-slate-500 mt-1">Antar pulang mahasiswa yang telah selesai pemeriksaan dokter ke asrama masing-masing.</p>
           </div>
-          <button type="button" onclick="window.DriverView.render(document.getElementById('app-view'), 'return')" class="px-4 h-10 bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-2 border border-slate-200 transition">
+          <button type="button" onclick="window.DriverView.render(document.getElementById('app-view'), 'return')" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-teal-50 text-slate-700 hover:text-[#0D9488] rounded-xl text-xs font-bold border border-slate-200 transition shadow-sm self-start sm:self-auto">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
             <span>Segarkan</span>
           </button>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
+        <div class="bg-white rounded-3xl border border-slate-200/70 shadow-soft p-6 sm:p-7 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-5 border-b border-slate-100 gap-4">
             <div>
-              <span class="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">${batchInfo.label}</span>
-              <h3 class="text-lg font-extrabold text-slate-900 mt-1">
+              <span class="text-xs font-mono font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-lg border border-teal-200">${batchInfo.label}</span>
+              <h3 class="text-lg font-extrabold text-slate-900 mt-1.5">
                 ${isAtClinic ? 'Mahasiswa Selesai Periksa — Siap Dipulangkan' : 'Perjalanan Mengantar Kembali ke Asrama'}
               </h3>
               <p class="text-xs text-slate-500 mt-0.5">
-                Progres Pemeriksaan: <strong class="text-emerald-700">${finishedCount} dari ${neededCount} mahasiswa telah siap pulang</strong>
+                Progres Pemeriksaan: <strong class="text-teal-700">${finishedCount} dari ${neededCount} mahasiswa siap pulang</strong>
               </p>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 shrink-0">
               ${isAtClinic ? `
-                <button type="button" onclick="window.DriverView.startReturnTrip(${batchInfo.id})" ${!triggerAktif ? 'disabled' : ''} class="px-5 h-11 ${triggerAktif ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'} font-bold text-xs sm:text-sm rounded-xl shadow-xs transition flex items-center gap-2">
+                <button type="button" onclick="window.DriverView.startReturnTrip(${batchInfo.id})" ${!triggerAktif ? 'disabled' : ''} class="px-5 py-2.5 ${triggerAktif ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'} font-bold text-xs rounded-xl shadow-sm transition inline-flex items-center gap-2">
                   <i data-lucide="play" class="w-4 h-4"></i>
-                  <span>${triggerAktif ? 'Mulai Antar Pulang' : 'Menunggu Pemeriksaan Selesai'}</span>
+                  <span>${triggerAktif ? 'Antar Pulang ke Asrama' : 'Menunggu Pemeriksaan Selesai'}</span>
                 </button>
               ` : isReturning ? `
-                <button type="button" onclick="window.DriverView.completeReturnTrip(${batchInfo.id})" class="px-5 h-11 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition flex items-center gap-2">
-                  <i data-lucide="check-check" class="w-4 h-4"></i>
-                  <span>Selesaikan Antar Pulang</span>
+                <button type="button" onclick="window.DriverView.completeReturnTrip(${batchInfo.id})" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition inline-flex items-center gap-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                  <span>Selesai</span>
                 </button>
               ` : ''}
             </div>
           </div>
 
-          <div class="space-y-3">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Daftar Mahasiswa &amp; Tujuan Asrama:</span>
-            ${students.map(s => `
-              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3">
-                <div>
-                  <strong class="text-slate-900 text-sm">${s.nama || s.student?.name}</strong>
-                  <span class="text-xs font-mono text-slate-500 ml-1">(${s.nim || s.student?.identifier})</span>
-                  <div class="text-xs text-emerald-700 font-semibold mt-0.5">Tujuan: ${s.pickup_location || s.lokasi}</div>
+          ${students.length === 0 ? `
+            <p class="text-sm text-slate-500 text-center py-6">Belum ada mahasiswa yang siap diantar pulang pada batch ini.</p>
+          ` : `
+            <div class="space-y-3">
+              <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Daftar Mahasiswa &amp; Tujuan Asrama</span>
+              ${students.map(s => `
+                <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <strong class="text-slate-900 text-sm">${s.nama || s.student?.name || 'Mahasiswa'}</strong>
+                    <span class="text-xs font-mono text-slate-500 ml-1">(${s.nim || s.student?.identifier || '-'})</span>
+                    <div class="text-xs text-teal-700 font-semibold mt-0.5 flex items-center gap-1">
+                      <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                      <span>Tujuan: ${s.asrama || s.pickup_location || s.lokasi || 'Asrama IT Del'}</span>
+                    </div>
+                  </div>
+                  ${Config.getStatusBadge(s.status)}
                 </div>
-                ${Config.getStatusBadge(s.status)}
-              </div>
-            `).join('')}
-          </div>
+              `).join('')}
+            </div>
+          `}
         </div>
       </div>
     `;
@@ -768,41 +940,48 @@ const DriverView = {
   },
 
   /**
-   * Tab: Trip Log & History (Soft Daylight UI)
+   * Tab: Riwayat Perjalanan
    */
   async renderHistory(container) {
     const res = await Api.get('/driver/history');
     const items = res.data || [];
 
     container.innerHTML = `
-      <div class="max-w-5xl mx-auto space-y-4 animate-fade-in-up">
+      <div class="view-section space-y-6">
         <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Riwayat Perjalanan Armada</h2>
-          <p class="text-xs text-slate-500">Seluruh riwayat perjalanan dan evakuasi mahasiswa yang telah selesai Anda tangani</p>
+          <h2 class="text-2xl font-extrabold text-slate-900">Riwayat Perjalanan</h2>
+          <p class="text-sm text-slate-500 mt-1">Rekap perjalanan penjemputan dan pengantaran mahasiswa yang telah diselesaikan.</p>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-2xs">
+        <div class="bg-white rounded-3xl border border-slate-200/70 overflow-hidden shadow-soft">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs divide-y divide-slate-100">
-              <thead class="bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
+              <thead class="bg-slate-50/80 text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
                 <tr>
-                  <th class="py-3 px-4">Batch ID</th>
-                  <th class="py-3 px-4">Jumlah Pasien</th>
-                  <th class="py-3 px-4">Status Akhir</th>
-                  <th class="py-3 px-4">Tanggal Operasi</th>
-                  <th class="py-3 px-4">Durasi Rute</th>
+                  <th class="py-3.5 px-5">Kode</th>
+                  <th class="py-3.5 px-4">Jenis Perjalanan</th>
+                  <th class="py-3.5 px-4">Keterangan</th>
+                  <th class="py-3.5 px-4">Waktu</th>
+                  <th class="py-3.5 px-5 text-right">Status</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100 text-slate-700">
                 ${items.length === 0 ? `
-                  <tr><td colspan="5" class="py-10 text-center text-slate-400">Belum ada riwayat perjalanan yang tercatat</td></tr>
+                  <tr>
+                    <td colspan="5" class="py-10 text-center text-slate-400">Belum ada riwayat perjalanan yang tercatat.</td>
+                  </tr>
                 ` : items.map(b => `
-                  <tr class="hover:bg-slate-50/80 transition">
-                    <td class="py-3.5 px-4 font-mono font-bold text-emerald-700">${b.batch || 'B00' + b.id}</td>
-                    <td class="py-3.5 px-4 font-semibold text-slate-900">${b.mahasiswa || b.jumlah_anggota || 0} Mahasiswa</td>
-                    <td class="py-3.5 px-4">${Config.getStatusBadge(b.status || 'COMPLETED')}</td>
-                    <td class="py-3.5 px-4 text-slate-600">${b.tanggal || '-'}</td>
-                    <td class="py-3.5 px-4 font-mono text-slate-600">${b.durasi_menit ? b.durasi_menit + ' Menit' : '-'}</td>
+                  <tr class="hover:bg-slate-50/70 transition">
+                    <td class="py-3.5 px-5 font-mono font-bold text-[#0D9488]">${b.batch || 'B00' + b.id}</td>
+                    <td class="py-3.5 px-4 font-semibold text-slate-900">Penjemputan &amp; Kepulangan</td>
+                    <td class="py-3.5 px-4 text-slate-600">${b.mahasiswa || b.jumlah_anggota || 0} Mahasiswa (Kapasitas ${b.kapasitas || 5})</td>
+                    <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${b.tanggal || '-'}${b.durasi_menit ? ` &bull; ${b.durasi_menit} Menit` : ''}</td>
+                    <td class="py-3.5 px-5 text-right">
+                      <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
+                        <i data-lucide="check-circle-2" class="w-3 h-3"></i>
+                        <span>${b.status || 'Selesai'}</span>
+                      </span>
+                    </td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -819,8 +998,8 @@ const DriverView = {
   async acceptBatch(id) {
     try {
       await Api.post(`/driver/batches/${id}/accept`);
-      Api.toast('Batch berhasil Anda terima! Siap menjemput.', 'success');
-      window.App.switchTab('trip');
+      Api.toast('Batch berhasil diterima! Silakan mulai penjemputan.', 'success');
+      window.App.switchTab('dashboard');
     } catch (e) {
       Api.toast(e.message, 'error');
     }
@@ -829,8 +1008,9 @@ const DriverView = {
   async startBatch(id) {
     try {
       await Api.post(`/driver/batches/${id}/start`);
-      Api.toast('Driver sedang menuju lokasi penjemputan.', 'success');
-      await this.render(document.getElementById('app-view'), 'trip');
+      Api.toast('Penjemputan dimulai. Driver menuju lokasi mahasiswa.', 'success');
+      const targetTab = ['dashboard', 'trip'].includes(this.currentTab) ? this.currentTab : 'dashboard';
+      await this.render(document.getElementById('app-view'), targetTab);
     } catch (e) {
       Api.toast(e.message, 'error');
     }
@@ -839,7 +1019,20 @@ const DriverView = {
   async pickupStudent(reqId) {
     try {
       await Api.post(`/driver/requests/${reqId}/pickup`);
-      Api.toast('Mahasiswa berhasil naik ke armada shuttle!', 'success');
+      Api.toast('Mahasiswa dikonfirmasi naik armada!', 'success');
+      await this.render(document.getElementById('app-view'), this.currentTab);
+    } catch (e) {
+      Api.toast(e.message, 'error');
+    }
+  },
+
+  async pickupAllStudents(requestIds = []) {
+    if (!Array.isArray(requestIds) || requestIds.length === 0) return;
+    try {
+      for (const reqId of requestIds) {
+        await Api.post(`/driver/requests/${reqId}/pickup`);
+      }
+      Api.toast('Semua mahasiswa dikonfirmasi sudah naik armada!', 'success');
       await this.render(document.getElementById('app-view'), this.currentTab);
     } catch (e) {
       Api.toast(e.message, 'error');
@@ -849,7 +1042,7 @@ const DriverView = {
   async arriveClinic(id) {
     try {
       await Api.post(`/driver/batches/${id}/arrive-clinic`);
-      Api.toast('Konfirmasi tiba di klinik berhasil! Pasien masuk antrean pemeriksaan.', 'success');
+      Api.toast('Konfirmasi tiba di Klinik Pratama berhasil!', 'success');
       window.App.switchTab('dashboard');
     } catch (e) {
       Api.toast(e.message, 'error');
@@ -859,8 +1052,9 @@ const DriverView = {
   async startReturnTrip(id) {
     try {
       await Api.post(`/driver/batches/${id}/return/start`);
-      Api.toast('Perjalanan antar pulang dimulai!', 'success');
-      await this.render(document.getElementById('app-view'), 'return');
+      Api.toast('Pengantaran pulang ke asrama dimulai!', 'success');
+      const targetTab = ['dashboard', 'return'].includes(this.currentTab) ? this.currentTab : 'return';
+      await this.render(document.getElementById('app-view'), targetTab);
     } catch (e) {
       Api.toast(e.message, 'error');
     }
@@ -869,7 +1063,7 @@ const DriverView = {
   async completeReturnTrip(id) {
     try {
       await Api.post(`/driver/batches/${id}/return/complete`);
-      Api.toast('Pengantaran pulang selesai! Seluruh mahasiswa telah sampai di asrama.', 'success');
+      Api.toast('Pengantaran pulang selesai! Mahasiswa telah sampai di asrama.', 'success');
       window.App.switchTab('history');
     } catch (e) {
       Api.toast(e.message, 'error');

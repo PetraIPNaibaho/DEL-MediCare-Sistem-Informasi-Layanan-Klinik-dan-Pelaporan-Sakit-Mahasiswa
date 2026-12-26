@@ -5,18 +5,35 @@
   --del-primary-dark: #2B468B;
   --del-indigo-deep: #3B2F7E;
   --del-royal-blue: #3A66B7;
-  --del-canvas: #F4F6F9;
+  --del-canvas: #F4F8FA;
   --del-surface: #FFFFFF;
   --del-border: #E2E8F0;
-  --del-heading: #1E293B;
+  --del-heading: #0F172A;
   --del-muted: #64748B;
 }
 
 /* Base Typography */
 body {
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   background-color: var(--del-canvas);
   color: var(--del-heading);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle fade-in transition for tab switching */
+.view-section {
+  animation: viewFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes viewFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ==========================================================================

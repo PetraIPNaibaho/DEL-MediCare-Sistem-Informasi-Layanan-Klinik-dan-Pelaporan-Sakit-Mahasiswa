@@ -1,17 +1,37 @@
 /**
- * DEL-MediCare - Dosen View
- * Screen 5: Academic Absence Portal (Class Absence Overview, Course-Linked Table, Slide-Out e-Surat Inspector & 1-Click Sync/Export)
+ * DEL-MediCare - Portal Dosen View
+ * Modern Clean Medical Teal UI (Plus Jakarta Sans, Lucide Icons, #0D9488, #F4F8FA)
+ * Features: Academic Absence Overview, e-Surat Authenticity Checker,
+ * Course-Linked Absence Archive, SiAkad Sync & CSV Export.
  */
 
 const DosenView = {
   currentTab: 'dashboard',
 
+  escapeAttr(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  },
+
   async render(container, tab = 'dashboard', isSilent = false) {
     this.currentTab = tab;
+
+    if (tab === 'verify') {
+      if (isSilent) return;
+      if (window.PublicVerifyView) {
+        PublicVerifyView.render(container);
+      }
+      return;
+    }
+
     if (!isSilent) {
       container.innerHTML = `
         <div class="flex items-center justify-center min-h-[300px]">
-          <div class="w-8 h-8 border-4 border-[#35539E] border-t-transparent rounded-full animate-spin"></div>
+          <div class="w-8 h-8 border-4 border-[#0D9488] border-t-transparent rounded-full animate-spin"></div>
         </div>
       `;
     }
@@ -21,136 +41,173 @@ const DosenView = {
         await this.renderDashboard(container);
       } else if (tab === 'absent') {
         await this.renderAbsent(container);
-      } else if (tab === 'verify') {
-        if (window.PublicVerifyView) {
-          PublicVerifyView.render(container);
-        }
+      } else {
+        await this.renderDashboard(container);
       }
     } catch (err) {
       if (!window.Auth?.isLoggedIn() || err.message === 'Unauthorized') {
         return;
       }
       container.innerHTML = `
-        <div class="bg-rose-50 border border-rose-200 rounded-3xl p-6 text-center max-w-lg mx-auto">
-          <i data-lucide="alert-circle" class="w-10 h-10 text-rose-500 mx-auto mb-2"></i>
-          <h3 class="text-sm font-bold text-rose-800">Gagal Memuat Data Portal Akademik</h3>
-          <p class="text-xs text-rose-600 mt-1 mb-4">${err.message}</p>
-          <button onclick="window.DosenView.render(document.getElementById('app-view'), '${tab}')" class="px-5 py-2.5 bg-rose-600 text-white rounded-xl text-xs font-semibold hover:bg-rose-700 transition">Coba Lagi</button>
+        <div class="bg-white border border-rose-200 rounded-3xl p-8 text-center max-w-lg mx-auto shadow-soft">
+          <div class="w-14 h-14 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="alert-circle" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">Gagal Memuat Data Portal Akademik</h3>
+          <p class="text-xs text-slate-600 mt-1 mb-5">${this.escapeAttr(err.message)}</p>
+          <button type="button" onclick="window.DosenView.render(document.getElementById('app-view'), '${tab}')" class="px-5 py-2.5 bg-teal-600 text-white rounded-xl text-xs font-bold hover:bg-teal-700 transition">Coba Lagi</button>
         </div>
       `;
-      if (window.lucide) lucide.createIcons({ root: container });
+      if (window.lucide) window.lucide.createIcons({ root: container });
     }
   },
 
   getNavItems() {
     return [
-      { id: 'dashboard', label: 'Dashboard', icon: 'layout-grid' },
+      { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
       { id: 'absent', label: 'Daftar Izin Sakit', icon: 'clipboard-list' }
     ];
   },
 
+  openVerifyPage() {
+    this.currentTab = 'verify';
+    if (window.App) window.App.activeTab = 'verify';
+    const appView = document.getElementById('app-view');
+    if (appView && window.PublicVerifyView) {
+      PublicVerifyView.render(appView);
+    }
+  },
+
   /**
-   * Dashboard Dosen — Academic Attendance & e-Surat Verification Layout
-   * Left: Today's Excused Students Table (auto-synced with slide-out e-Surat inspector)
-   * Right: Instant e-Surat Authenticity Code Checker widget
+   * Dashboard Dosen — Header, 2 KPI Cards, Asymmetric 7/5 Grid
    */
   async renderDashboard(container) {
     const res = await Api.get('/dosen/dashboard');
-    const data = res.data;
+    const data = res.data || {};
     const stats = data.stats || {};
     const absentToday = data.mahasiswa_izin_hari_ini || [];
     const user = Auth.getUser() || {};
 
     this._absentTodayCache = absentToday;
 
-    container.innerHTML = `
-      <div class="space-y-5 animate-fade-in-up">
+    const izinCount = Number(stats.mahasiswa_izin ?? absentToday.length ?? 0);
+    const verifiedCount = Number(stats.surat_diterima_hari_ini ?? 0);
 
-        <!-- Header & Compact Academic Attendance KPIs -->
-        <div class="bg-white rounded-lg border border-[#E2E8F0] p-5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <h2 class="text-xl font-bold text-[#1E293B] tracking-tight">
+    container.innerHTML = `
+      <div class="view-section space-y-6 sm:space-y-8">
+
+        <!-- 1. HEADER & AKSI -->
+        <section class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/70 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative overflow-hidden">
+          <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-teal-50/70 pointer-events-none"></div>
+          <div class="relative z-10 space-y-1.5">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               Presensi &amp; Verifikasi Izin Sakit
-            </h2>
-            <p class="text-xs text-[#64748B] mt-0.5">
-              Selamat Datang, ${user.name || 'Dr. Ir. Sudirman, M.T.'} &mdash; Data izin sakit mahasiswa terhubung langsung dengan e-Surat resmi Klinik Pratama Yayasan Del.
+            </h1>
+            <p class="text-sm text-slate-500 max-w-2xl">
+              Selamat Datang, ${this.escapeAttr(user.name || 'Dosen')} &mdash; Data izin sakit mahasiswa terhubung langsung dengan e-Surat resmi Klinik Pratama Yayasan Del.
             </p>
           </div>
-
-          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-            <div class="px-3.5 py-2 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0]">
-              <div class="text-[10px] font-semibold uppercase text-[#64748B]">Izin Hari Ini</div>
-              <div class="text-base font-bold font-mono text-[#35539E]">${stats.mahasiswa_izin || absentToday.length || 0} Mahasiswa</div>
-            </div>
-            <div class="px-3.5 py-2 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0]">
-              <div class="text-[10px] font-semibold uppercase text-[#64748B]">e-Surat Terverifikasi</div>
-              <div class="text-base font-bold font-mono text-emerald-700">${stats.surat_diterima_hari_ini || 0} Surat</div>
-            </div>
-            <button type="button" onclick="window.DosenView.syncAcademicAttendance()" class="px-3.5 h-10 bg-white hover:bg-[#EEF2FB] text-[#35539E] font-semibold text-xs rounded-md border border-[#CBD5E1] transition flex items-center gap-1.5">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <div class="relative z-10 flex flex-wrap items-center gap-2.5 shrink-0">
+            <button type="button" onclick="window.DosenView.syncAcademicAttendance()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-50 hover:bg-teal-100 text-[#0D9488] border border-teal-200 text-xs sm:text-sm font-bold rounded-xl transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
               <span>Sinkron SiAkad</span>
             </button>
-            <button type="button" onclick="window.DosenView.exportAcademicData()" class="px-3.5 h-10 bg-[#35539E] hover:bg-[#2B468B] text-white font-semibold text-xs rounded-md transition flex items-center gap-1.5">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <button type="button" onclick="window.DosenView.exportAcademicData()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
               <span>Ekspor CSV</span>
             </button>
           </div>
-        </div>
+        </section>
 
-        <!-- ACADEMIC ATTENDANCE & e-SURAT VERIFICATION SPLIT LAYOUT -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- 2. 2 KARTU RINGKASAN KPI -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
 
-          <!-- LEFT PANEL (8 Cols): Today's Excused Students Table -->
-          <section class="lg:col-span-8 bg-white rounded-lg border border-[#E2E8F0] shadow-2xs overflow-hidden">
-            <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F4F6F9]/60">
-              <div>
-                <h3 class="text-sm font-bold text-[#1E293B]">Mahasiswa Izin Sakit Hari Ini</h3>
-                <p class="text-[11px] text-[#64748B]">Pilih baris mahasiswa untuk melihat dokumen e-Surat resmi dokter.</p>
+          <!-- KPI 1: Izin Hari Ini -->
+          <div onclick="window.App.switchTab('absent')" class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-soft hover:shadow-card-hover hover:border-teal-200 transition-all duration-200 group cursor-pointer">
+            <div class="flex items-start justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Izin Hari Ini</span>
+              <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="users" class="w-5 h-5"></i>
               </div>
-              <button type="button" onclick="window.App.switchTab('absent')" class="text-xs font-semibold text-[#35539E] hover:underline shrink-0">
+            </div>
+            <div class="text-2xl font-extrabold text-slate-900 mb-1">${izinCount} Mahasiswa</div>
+            <p class="text-xs font-medium text-slate-500">Mahasiswa yang izin sakit aktif hari ini</p>
+          </div>
+
+          <!-- KPI 2: e-Surat Terverifikasi -->
+          <div onclick="window.App.switchTab('absent')" class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-soft hover:shadow-card-hover hover:border-teal-200 transition-all duration-200 group cursor-pointer">
+            <div class="flex items-start justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">e-Surat Terverifikasi</span>
+              <div class="w-10 h-10 rounded-xl bg-teal-50 text-[#0D9488] flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="file-check-2" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="text-2xl font-extrabold text-slate-900 mb-1">${verifiedCount} Surat</div>
+            <p class="text-xs font-medium text-slate-500">Dokumen resmi terverifikasi Klinik Pratama IT Del</p>
+          </div>
+
+        </section>
+
+        <!-- 3. KONTEN UTAMA (GRID 2 KOLOM ASIMETRIS 7/5) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Kiri (7 Kolom): Mahasiswa Izin Sakit Hari Ini -->
+          <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/70 shadow-soft overflow-hidden">
+            <div class="px-6 py-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-teal-50 text-[#0D9488] flex items-center justify-center shrink-0">
+                  <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h2 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Mahasiswa Izin Sakit Hari Ini</h2>
+                  <p class="text-xs text-slate-500 mt-0.5">Pilih baris mahasiswa untuk melihat dokumen e-Surat resmi dokter.</p>
+                </div>
+              </div>
+              <button type="button" onclick="window.App.switchTab('absent')" class="shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[#0D9488] bg-teal-50 hover:bg-teal-100 transition-colors">
                 Arsip Lengkap
               </button>
             </div>
 
-            <div class="overflow-x-auto">
-              ${absentToday.length === 0 ? `
-                <div class="p-10 text-center space-y-1.5">
-                  <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
-                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-                  </div>
-                  <p class="text-sm font-semibold text-[#1E293B]">Tidak ada mahasiswa yang izin sakit hari ini.</p>
-                  <p class="text-xs text-[#64748B]">Seluruh mahasiswa aktif mengikuti perkuliahan.</p>
+            ${absentToday.length === 0 ? `
+              <div class="p-8 sm:p-12 text-center flex flex-col items-center justify-center">
+                <div class="w-20 h-20 rounded-full bg-teal-50/80 border border-teal-100 flex items-center justify-center text-[#0D9488] mb-5">
+                  <i data-lucide="check-circle-2" class="w-10 h-10 stroke-[1.75]"></i>
                 </div>
-              ` : `
+                <p class="text-sm font-semibold text-slate-700 max-w-md leading-relaxed">
+                  Tidak ada mahasiswa yang izin sakit hari ini. Seluruh mahasiswa aktif mengikuti perkuliahan.
+                </p>
+              </div>
+            ` : `
+              <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr class="border-b border-[#E2E8F0] bg-[#F4F6F9] text-[11px] uppercase tracking-wide text-[#64748B]">
-                      <th class="py-3 px-4 font-semibold">Mahasiswa / NIM</th>
-                      <th class="py-3 px-4 font-semibold">Mata Kuliah</th>
-                      <th class="py-3 px-4 font-semibold">Masa Izin</th>
-                      <th class="py-3 px-4 font-semibold text-right">e-Surat</th>
+                    <tr class="border-b border-slate-100 bg-slate-50/80 text-[10px] uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-5 font-semibold">Mahasiswa / NIM</th>
+                      <th class="py-3.5 px-4 font-semibold">Mata Kuliah</th>
+                      <th class="py-3.5 px-4 font-semibold">Masa Izin</th>
+                      <th class="py-3.5 px-5 font-semibold text-right">e-Surat</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-100">
                     ${absentToday.map(row => {
                       const letterId = row.letter_id || row.id;
-                      const matkul = row.mata_kuliah || row.matkul || 'Perkuliahan';
+                      const matkul = row.matkul || row.mata_kuliah || 'Perkuliahan';
                       return `
-                        <tr onclick="window.DosenView.showLetter(${letterId})" class="hover:bg-[#EEF2FB]/50 cursor-pointer transition">
-                          <td class="py-3 px-4">
-                            <div class="font-semibold text-[#1E293B]">${row.nama}</div>
-                            <div class="text-[11px] font-mono text-[#64748B]">${row.nim}</div>
+                        <tr onclick="window.DosenView.showLetter(${letterId})" class="hover:bg-teal-50/40 cursor-pointer transition">
+                          <td class="py-3.5 px-5">
+                            <div class="font-bold text-slate-900">${this.escapeAttr(row.nama || '-')}</div>
+                            <div class="text-[11px] font-mono text-slate-500">${this.escapeAttr(row.nim || '-')}</div>
                           </td>
-                          <td class="py-3 px-4">
-                            <div class="font-medium text-[#1E293B]">${matkul}</div>
-                            <div class="text-[11px] text-[#64748B] truncate max-w-[200px]">"${row.keterangan || 'Izin Sakit'}"</div>
+                          <td class="py-3.5 px-4">
+                            <div class="font-semibold text-slate-800">${this.escapeAttr(matkul)}</div>
+                            <div class="text-[11px] text-slate-500 truncate max-w-[200px]">"${this.escapeAttr(row.keterangan || 'Izin Sakit')}"</div>
                           </td>
-                          <td class="py-3 px-4 font-mono text-[#35539E] whitespace-nowrap">
-                            ${row.mulai_izin} s.d ${row.selesai_izin}
+                          <td class="py-3.5 px-4 font-mono text-[#0D9488] font-semibold whitespace-nowrap">
+                            ${this.escapeAttr(row.mulai_izin || '-')} s.d ${this.escapeAttr(row.selesai_izin || '-')}
                           </td>
-                          <td class="py-3 px-4 text-right">
-                            <button type="button" onclick="event.stopPropagation(); window.DosenView.showLetter(${letterId})" class="px-3 py-1.5 rounded-md bg-[#EEF2FB] hover:bg-[#35539E] text-[#35539E] hover:text-white font-semibold text-[11px] transition">
-                              Inspeksi
+                          <td class="py-3.5 px-5 text-right whitespace-nowrap">
+                            <button type="button" onclick="event.stopPropagation(); window.DosenView.showLetter(${letterId})" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-600 text-[#0D9488] hover:text-white border border-teal-200 font-bold text-[11px] transition">
+                              Lihat e-Surat
                             </button>
                           </td>
                         </tr>
@@ -158,45 +215,54 @@ const DosenView = {
                     }).join('')}
                   </tbody>
                 </table>
-              `}
-            </div>
-          </section>
-
-          <!-- RIGHT PANEL (4 Cols): Instant e-Surat Authenticity Code Checker -->
-          <aside class="lg:col-span-4 bg-white rounded-lg border border-[#E2E8F0] shadow-2xs overflow-hidden">
-            <div class="px-5 py-4 border-b border-[#E2E8F0] bg-[#F4F6F9]/60">
-              <h3 class="text-sm font-bold text-[#1E293B] flex items-center gap-1.5">
-                <i data-lucide="shield-check" class="w-4 h-4 text-[#35539E]"></i>
-                <span>Verifikasi Keaslian e-Surat</span>
-              </h3>
-              <p class="text-[11px] text-[#64748B] mt-0.5">Masukkan nomor e-Surat atau NIM mahasiswa untuk memeriksa keabsahan dokumen.</p>
-            </div>
-
-            <form onsubmit="window.DosenView.checkInstantLetter(event)" class="p-4 space-y-3">
-              <div>
-                <label for="dosen-verify-input" class="block text-xs font-medium text-[#1E293B] mb-1">Nomor e-Surat / NIM</label>
-                <input type="text" id="dosen-verify-input" required placeholder="Contoh: SK-DEL-2026-... atau 118140089"
-                       class="w-full h-9 px-3 text-xs bg-white border border-[#CBD5E1] rounded-md text-[#1E293B] placeholder-slate-400 focus:border-[#35539E] focus:ring-2 focus:ring-[#35539E]/15 focus:outline-none">
               </div>
-              <button type="submit" class="w-full h-9 bg-[#35539E] hover:bg-[#2B468B] text-white text-xs font-semibold rounded-md transition flex items-center justify-center gap-1.5">
-                <i data-lucide="search" class="w-3.5 h-3.5"></i>
+            `}
+          </div>
+
+          <!-- Kanan (5 Kolom): Verifikasi Keaslian e-Surat -->
+          <aside class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/70 shadow-soft p-6 space-y-5">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-teal-50 text-[#0D9488] flex items-center justify-center shrink-0">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Verifikasi Keaslian e-Surat</h2>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                  Masukkan nomor e-Surat atau NIM mahasiswa untuk memeriksa keabsahan dokumen.
+                </p>
+              </div>
+            </div>
+
+            <form onsubmit="window.DosenView.checkInstantLetter(event)" class="space-y-4">
+              <div>
+                <label for="dosen-verify-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Nomor e-Surat / NIM
+                </label>
+                <input type="text" id="dosen-verify-input" required placeholder="Contoh: SK-DEL-2026-... atau 118140089"
+                       class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-500/30 focus:outline-none transition">
+              </div>
+
+              <button type="submit" class="w-full py-2.5 px-4 bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white text-sm font-bold rounded-xl shadow-sm transition inline-flex items-center justify-center gap-2">
+                <i data-lucide="search" class="w-4 h-4"></i>
                 <span>Verifikasi Sekarang</span>
               </button>
+
               <div id="dosen-verify-result" class="hidden"></div>
-              <div class="pt-2 border-t border-slate-100 text-center">
-                <button type="button" onclick="window.App.switchTab('verify')" class="text-xs font-medium text-[#35539E] hover:underline">
+
+              <div class="pt-3 border-t border-slate-100 text-center">
+                <button type="button" onclick="window.DosenView.openVerifyPage()" class="text-xs font-semibold text-[#0D9488] hover:text-[#0F766E] hover:underline transition">
                   Buka Halaman Cek e-Surat
                 </button>
               </div>
             </form>
           </aside>
 
-        </div>
+        </section>
 
       </div>
     `;
 
-    if (window.lucide) lucide.createIcons({ root: container });
+    if (window.lucide) window.lucide.createIcons({ root: container });
   },
 
   async checkInstantLetter(e) {
@@ -205,17 +271,18 @@ const DosenView = {
     const resultBox = document.getElementById('dosen-verify-result');
     if (!input || !resultBox) return;
 
-    const q = input.value.trim().toLowerCase();
+    const rawQuery = input.value.trim();
+    const q = rawQuery.toLowerCase();
     if (!q) return;
 
     resultBox.classList.remove('hidden');
-    resultBox.innerHTML = `<div class="p-3 rounded-md bg-[#F4F6F9] text-xs text-[#64748B]">Memeriksa database e-Surat Klinik IT Del...</div>`;
+    resultBox.innerHTML = `<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500">Memeriksa database e-Surat Klinik Pratama Yayasan Del...</div>`;
 
     try {
       const res = await Api.get('/dosen/absent');
       const allItems = res.data || [];
       const match = allItems.find(item =>
-        String(item.nomor_surat || '').toLowerCase().includes(q) ||
+        String(item.nomor || item.nomor_surat || '').toLowerCase().includes(q) ||
         String(item.nim || '').toLowerCase() === q ||
         String(item.nama || '').toLowerCase().includes(q)
       );
@@ -223,114 +290,116 @@ const DosenView = {
       if (match) {
         const lid = match.letter_id || match.id;
         resultBox.innerHTML = `
-          <div class="p-3 rounded-md bg-emerald-50 border border-emerald-200 text-xs space-y-1.5">
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs space-y-2">
             <div class="font-bold text-emerald-800 flex items-center gap-1.5">
-              <i data-lucide="check-circle-2" class="w-4 h-4"></i> e-Surat Terverifikasi Sah
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+              <span>e-Surat Terverifikasi Sah</span>
             </div>
-            <div class="text-slate-700"><strong>${match.nama}</strong> (${match.nim})</div>
-            <div class="text-[11px] text-slate-600 font-mono">${match.mulai_izin} s.d ${match.selesai_izin}</div>
-            <button type="button" onclick="window.DosenView.showLetter(${lid})" class="mt-1 px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">
+            <div class="text-slate-800"><strong>${this.escapeAttr(match.nama || '-')}</strong> (${this.escapeAttr(match.nim || '-')})</div>
+            <div class="text-[11px] font-mono text-teal-800">${this.escapeAttr(match.nomor || match.nomor_surat || '-')} &bull; ${this.escapeAttr(match.mulai_izin || '-')} s.d ${this.escapeAttr(match.selesai_izin || '-')}</div>
+            <button type="button" onclick="window.DosenView.showLetter(${lid})" class="mt-1 px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold transition">
               Buka Dokumen e-Surat
             </button>
           </div>
         `;
       } else {
         resultBox.innerHTML = `
-          <div class="p-3 rounded-md bg-rose-50 border border-rose-200 text-xs text-rose-700">
-            Kode atau NIM <strong>${input.value.trim()}</strong> tidak ditemukan pada daftar e-Surat aktif kelas Anda.
+          <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
+            Kode atau NIM <strong>${this.escapeAttr(rawQuery)}</strong> tidak ditemukan pada daftar e-Surat kelas Anda.
           </div>
         `;
       }
-      if (window.lucide) lucide.createIcons({ root: resultBox });
+      if (window.lucide) window.lucide.createIcons({ root: resultBox });
     } catch (err) {
-      resultBox.innerHTML = `<div class="p-3 rounded-md bg-rose-50 border border-rose-200 text-xs text-rose-700">Gagal memverifikasi: ${err.message}</div>`;
+      resultBox.innerHTML = `<div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700">Gagal memverifikasi: ${this.escapeAttr(err.message)}</div>`;
     }
   },
 
   /**
-   * Screen 5: COURSE-LINKED ABSENCE TABLE (Full Dataset)
+   * Tab: Daftar Izin Sakit Mahasiswa (Arsip Lengkap)
    */
   async renderAbsent(container) {
     const res = await Api.get('/dosen/absent');
     const items = res.data || [];
 
     container.innerHTML = `
-      <div class="max-w-5xl mx-auto space-y-5 animate-fade-in-up">
-        
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="view-section space-y-6">
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 class="text-2xl font-black text-slate-900">Daftar Izin Sakit Mahasiswa</h2>
-            <p class="text-xs text-slate-500">Daftar ketidakhadiran perkuliahan yang terhubung langsung dengan jadwal mengajar.</p>
+            <h2 class="text-2xl font-extrabold text-slate-900">Daftar Izin Sakit Mahasiswa</h2>
+            <p class="text-sm text-slate-500 mt-1">Daftar ketidakhadiran perkuliahan yang terhubung langsung dengan jadwal mengajar.</p>
           </div>
-          
-          <div class="flex items-center gap-2">
-            <button onclick="window.DosenView.syncAcademicAttendance()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button type="button" onclick="window.DosenView.syncAcademicAttendance()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-50 hover:bg-teal-100 text-[#0D9488] border border-teal-200 rounded-xl text-xs font-bold transition">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              <span>Sinkronkan ke SiAkad</span>
+              <span>Sinkron SiAkad</span>
             </button>
-            <button onclick="window.DosenView.exportAcademicData()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition border border-slate-200">
-              <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-600"></i>
-              <span>Unduh CSV</span>
+            <button type="button" onclick="window.DosenView.exportAcademicData()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Ekspor CSV</span>
             </button>
           </div>
         </div>
 
-        <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
-          <table class="w-full text-left text-xs divide-y divide-slate-100">
-            <thead class="bg-slate-50 text-slate-500 font-semibold uppercase text-[10px]">
-              <tr>
-                <th class="py-3 px-4">Mahasiswa / NIM</th>
-                <th class="py-3 px-4">Mata Kuliah</th>
-                <th class="py-3 px-4">Jadwal Sesi</th>
-                <th class="py-3 px-4">Diagnosis Ringkas</th>
-                <th class="py-3 px-4">Periode Berlaku</th>
-                <th class="py-3 px-4">Verifikasi Klinik</th>
-                <th class="py-3 px-4 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 text-slate-700">
-              ${items.length === 0 ? `
-                <tr><td colspan="7" class="py-10 text-center text-slate-400">Tidak ada mahasiswa yang sedang izin sakit</td></tr>
-              ` : items.map(r => {
-                const letterId = r.letter_id || r.id;
-                const matkul = r.mata_kuliah || r.matkul || 'Kuliah';
-
-                return `
-                  <tr class="hover:bg-slate-50 transition cursor-pointer" onclick="window.DosenView.showLetter(${letterId})">
-                    <td class="py-3.5 px-4">
-                      <div class="font-extrabold text-slate-900">${r.nama}</div>
-                      <div class="text-[10px] font-mono text-slate-500">${r.nim}</div>
-                    </td>
-                    <td class="py-3.5 px-4 font-extrabold text-indigo-900">${matkul}</td>
-                    <td class="py-3.5 px-4 text-slate-600 font-mono">${r.sesi || '-'}</td>
-                    <td class="py-3.5 px-4 italic text-slate-600">"${r.keterangan || 'Sakit'}"</td>
-                    <td class="py-3.5 px-4 font-bold text-slate-800 font-mono">${r.mulai_izin} s.d ${r.selesai_izin}</td>
-                    <td class="py-3.5 px-4">
-                      <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                        <i data-lucide="check-circle" class="w-3 h-3 text-emerald-600"></i> Terverifikasi
-                      </span>
-                    </td>
-                    <td class="py-3.5 px-4 text-right">
-                      <button class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-600 hover:text-white rounded-xl text-indigo-800 text-xs font-bold transition">
-                        Inspeksi
-                      </button>
-                    </td>
+        <div class="bg-white rounded-3xl border border-slate-200/70 overflow-hidden shadow-soft">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs divide-y divide-slate-100">
+              <thead class="bg-slate-50/80 text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
+                <tr>
+                  <th class="py-3.5 px-5">Mahasiswa / NIM</th>
+                  <th class="py-3.5 px-4">Mata Kuliah</th>
+                  <th class="py-3.5 px-4">Jadwal Sesi</th>
+                  <th class="py-3.5 px-4">Keterangan</th>
+                  <th class="py-3.5 px-4">Periode Berlaku</th>
+                  <th class="py-3.5 px-4">Verifikasi Klinik</th>
+                  <th class="py-3.5 px-5 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                ${items.length === 0 ? `
+                  <tr>
+                    <td colspan="7" class="py-12 text-center text-slate-400 text-sm">Tidak ada mahasiswa yang sedang izin sakit.</td>
                   </tr>
-                `;
-              }).join('')}
-            </tbody>
-          </table>
+                ` : items.map(r => {
+                  const letterId = r.letter_id || r.id;
+                  const matkul = r.matkul || r.mata_kuliah || 'Perkuliahan';
+                  return `
+                    <tr class="hover:bg-teal-50/40 transition cursor-pointer" onclick="window.DosenView.showLetter(${letterId})">
+                      <td class="py-3.5 px-5">
+                        <div class="font-bold text-slate-900">${this.escapeAttr(r.nama || '-')}</div>
+                        <div class="text-[11px] font-mono text-slate-500">${this.escapeAttr(r.nim || '-')}</div>
+                      </td>
+                      <td class="py-3.5 px-4 font-bold text-slate-800">${this.escapeAttr(matkul)}</td>
+                      <td class="py-3.5 px-4 text-slate-600 font-mono whitespace-nowrap">${this.escapeAttr(r.sesi || '-')}</td>
+                      <td class="py-3.5 px-4 italic text-slate-600 max-w-xs truncate">"${this.escapeAttr(r.keterangan || 'Izin Sakit')}"</td>
+                      <td class="py-3.5 px-4 font-bold text-[#0D9488] font-mono whitespace-nowrap">${this.escapeAttr(r.mulai_izin || '-')} s.d ${this.escapeAttr(r.selesai_izin || '-')}</td>
+                      <td class="py-3.5 px-4 whitespace-nowrap">
+                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                          <i data-lucide="check-circle-2" class="w-3 h-3 text-emerald-600"></i>
+                          Terverifikasi
+                        </span>
+                      </td>
+                      <td class="py-3.5 px-5 text-right whitespace-nowrap">
+                        <button type="button" onclick="event.stopPropagation(); window.DosenView.showLetter(${letterId})" class="px-3 py-1.5 bg-teal-50 hover:bg-teal-600 text-[#0D9488] hover:text-white border border-teal-200 rounded-xl text-xs font-bold transition">
+                          Lihat e-Surat
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
         </div>
 
       </div>
     `;
 
-    if (window.lucide) lucide.createIcons({ root: container });
+    if (window.lucide) window.lucide.createIcons({ root: container });
   },
 
-  /**
-   * Screen 5: 3. e-Surat Inspector Side-Drawer
-   */
   async showLetter(letterId) {
     try {
       const res = await Api.get(`/dosen/letters/${letterId}`);
@@ -345,9 +414,6 @@ const DosenView = {
     }
   },
 
-  /**
-   * Screen 5: 4. One-Click Sync Action
-   */
   syncAcademicAttendance() {
     Api.toast('Menyinkronkan data presensi medis ke Sistem Informasi Akademik (SiAkad)...', 'info');
     setTimeout(() => {
@@ -355,9 +421,6 @@ const DosenView = {
     }, 900);
   },
 
-  /**
-   * Screen 5: 4. Export CSV Action
-   */
   async exportAcademicData() {
     try {
       const res = await Api.get('/dosen/absent');
@@ -380,6 +443,7 @@ const DosenView = {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      URL.revokeObjectURL(url);
 
       Api.toast('File rekap presensi CSV berhasil diunduh!', 'success');
     } catch (e) {

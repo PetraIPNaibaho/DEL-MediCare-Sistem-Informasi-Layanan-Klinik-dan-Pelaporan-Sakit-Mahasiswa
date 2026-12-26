@@ -28,10 +28,10 @@ $logoKlinikDel     = asset('images/logo-klinik-del.png');
   <title>DEL-MediCare — Sistem Informasi Layanan Klinik IT Del</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏥</text></svg>">
   
-  <!-- Google Fonts: Inter (Clean, Human, Institutional) -->
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -41,10 +41,19 @@ $logoKlinikDel     = asset('images/logo-klinik-del.png');
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Inter"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
             mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
           },
           colors: {
+            med: {
+              bg: '#F4F8FA',
+              teal: '#0D9488',
+              tealDark: '#0F766E',
+              tealSoft: '#CCFBF1',
+              skySoft: '#E0F2FE',
+              navy: '#0F172A',
+              slate: '#64748B'
+            },
             primary: {
               50: '#eef2fb',
               100: '#dce5f7',
@@ -63,23 +72,28 @@ $logoKlinikDel     = asset('images/logo-klinik-del.png');
               royal: '#35539E',
               royalDark: '#2B468B',
               sky: '#3A66B7',
-              canvas: '#F4F6F9',
+              canvas: '#F4F8FA',
               green: '#059669',
               forest: '#064e3b',
               mint: '#10b981',
               blue: '#35539E',
-              dark: '#1E293B',
+              dark: '#0F172A',
               gold: '#F2A900',
-              teal: '#0d9488'
+              teal: '#0D9488'
             },
             medical: {
               green: '#059669',
               emerald: '#10b981',
               mint: '#34d399',
-              soft: '#F4F6F9',
-              charcoal: '#1E293B',
+              soft: '#F4F8FA',
+              charcoal: '#0F172A',
               coral: '#f43f5e'
             }
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 2px 6px -1px rgba(15, 23, 42, 0.02)',
+            'card-hover': '0 10px 28px -4px rgba(13, 148, 136, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.03)',
+            'teal-glow': '0 8px 24px -4px rgba(13, 148, 136, 0.35)'
           }
         }
       }
@@ -93,6 +107,7 @@ $logoKlinikDel     = asset('images/logo-klinik-del.png');
   <!-- Injeksi Otomatis Endpoint API & Konfigurasi Aset Gambar Portal Masuk -->
   <script>
     window.LARAVEL_API_URL = "/api";
+    window.DEL_MEDICARE_USER = @json(auth()->user());
     window.YAYASAN_DEL_LOGO = "{{ $logoDel }}";
     window.KLINIK_DEL_LOGO = "{{ $logoKlinikDel }}";
     window.PORTAL_ASSETS = {
@@ -102,7 +117,7 @@ $logoKlinikDel     = asset('images/logo-klinik-del.png');
     };
   </script>
 </head>
-<body class="bg-[#F4F6F9] text-[#1E293B] min-h-screen flex flex-col font-sans antialiased overflow-x-hidden relative selection:bg-[#dce5f7] selection:text-[#1E315E]">
+<body class="bg-[#F4F8FA] text-[#0F172A] min-h-screen flex flex-col font-sans antialiased overflow-x-hidden relative selection:bg-teal-100 selection:text-teal-900">
 
   <!-- ========================================================================= -->
   <!-- CINEMATIC INTRO SPLASH SCREEN (DEL-MediCare Preloader)                    -->
@@ -158,84 +173,93 @@ $logoKlinikDel     = asset('images/logo-klinik-del.png');
   <!-- Toast Notification Container (Bottom-Right so it never overlaps header/logo) -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2.5rem)] sm:w-full pointer-events-none"></div>
 
-  <!-- Global Sticky Top Navbar (eCourse IT Del Academic Style — Hidden on Login Screen) -->
-  <header id="global-header" class="bg-[#35539E] text-white sticky top-0 z-40 shadow-sm hidden">
-    <div class="w-full h-14 px-4 sm:px-6 flex items-center justify-between gap-3">
-      
-      <!-- Left: IT Del Badge Logo + Horizontal Navigation Links -->
-      <div class="flex items-center gap-1 sm:gap-2 min-w-0 h-full">
-        <a href="#" onclick="window.App.navigateHome(event)" class="flex items-center gap-2.5 pr-3 mr-1 shrink-0 group" title="DEL-MediCare — Institut Teknologi Del">
-          <div class="h-9 w-9 bg-white rounded-md p-1 flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
-            <img src="{{ $logoDel }}" alt="Logo Institut Teknologi Del" class="max-h-full max-w-full object-contain" onerror="this.src='/frontend/images/yayasan-del.png'">
+  <!-- Global Sticky Top Navbar (Modern Clean Medical Teal — Hidden on Login Screen) -->
+  <header id="global-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between py-3 gap-4 min-h-[68px]">
+
+        <!-- Left: Logo & Brand -->
+        <a href="#" onclick="window.App.navigateHome(event)" class="flex items-center gap-3 shrink-0 group" title="DEL-MediCare — Institut Teknologi Del">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-500 flex items-center justify-center shadow-sm text-white relative overflow-hidden group-hover:scale-105 transition-transform">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M12 8v8"/>
+              <path d="M8 12h8"/>
+            </svg>
           </div>
-          <div class="hidden xl:flex flex-col leading-tight">
-            <span class="text-xs font-bold tracking-tight text-white">DEL-MediCare</span>
-            <span class="text-[10px] text-blue-100/85">Institut Teknologi Del</span>
+          <div class="leading-tight">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-slate-900 tracking-tight text-base sm:text-lg">DEL-MediCare</span>
+            </div>
+            <p class="text-[11px] font-medium text-slate-500 tracking-wide">Institut Teknologi Del</p>
           </div>
         </a>
 
-        <!-- Desktop Navigation Links (lg and above) -->
-        <nav id="role-nav" class="hidden lg:flex items-center h-full overflow-x-auto no-scrollbar">
-          <!-- Dynamically injected per role + Kontak -->
-        </nav>
-      </div>
-
-      <!-- Right Side: Notification Bell Popover, User Avatar Circle & Mobile Drawer Trigger -->
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-
-        <!-- Notification Bell (eCourse-Style Popover) -->
-        <div id="notif-wrapper" class="relative hidden">
-          <button type="button" id="notif-bell-btn" onclick="window.Notifications.toggleDropdown()" class="relative p-2 rounded-full text-white/90 hover:text-white hover:bg-white/15 transition" title="Notifikasi Klinik & Penjemputan" aria-label="Notifikasi">
-            <i data-lucide="bell" class="w-[18px] h-[18px]"></i>
-            <span id="notif-badge" class="hidden absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-[#35539E]">0</span>
-          </button>
-          
-          <!-- Popover Notifikasi (eCourse Clean White Panel) -->
-          <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white text-[#1E293B] rounded-lg shadow-xl border border-slate-200 z-50 overflow-hidden">
-            <div class="px-4 py-3 bg-white border-b border-slate-200 flex items-center justify-between">
-              <span class="font-semibold text-sm text-[#1E293B]">Notifikasi</span>
-              <div class="flex items-center gap-2.5 text-slate-500">
-                <button type="button" onclick="window.Notifications.markAllRead()" class="hover:text-[#35539E] transition flex items-center gap-1 text-xs font-medium" title="Tandai semua sudah dibaca">
-                  <i data-lucide="check" class="w-4 h-4"></i>
-                </button>
-                <button type="button" onclick="window.Notifications.toggleDropdown()" class="hover:text-slate-800 transition" title="Tutup">
-                  <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </div>
-            <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs">
-              <div class="p-4 text-center text-slate-400">Memuat notifikasi...</div>
-            </div>
-            <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 text-center">
-              <button type="button" onclick="window.Notifications.markAllRead()" class="text-xs font-medium text-[#35539E] hover:underline">Tandai semua dibaca</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- User Avatar Circle & Profile Dropdown -->
-        <div id="auth-section" class="relative">
-          <!-- Injected via Auth.renderHeader() -->
-        </div>
-
-        <!-- Mobile Slide-Down Drawer Toggle Button (< lg) -->
-        <button type="button" id="mobile-menu-btn" onclick="window.App.toggleMobileMenu()" class="lg:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/20 transition" aria-label="Buka Menu Navigasi" title="Menu Navigasi">
-          <i data-lucide="menu" id="mobile-menu-icon" class="w-5 h-5"></i>
-        </button>
-
-      </div>
-    </div>
-
-    <!-- Mobile Responsive Slide-Down Drawer (< lg) -->
-    <div id="mobile-role-nav-wrapper" class="lg:hidden hidden border-t border-white/15 bg-[#2B468B] shadow-lg">
-      <div class="px-4 py-3.5 space-y-3">
-        <!-- Mobile User Identity Strip -->
-        <div id="mobile-user-badge" class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-white/10 border border-white/15 text-white">
-          <!-- Injected via Auth.renderHeader() -->
-        </div>
-        <!-- Mobile Navigation Links -->
-        <nav id="mobile-role-nav" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs font-medium">
+        <!-- Center: Desktop Pill Navigation Links (lg and above) -->
+        <nav id="role-nav" class="hidden lg:flex items-center gap-1 bg-slate-100/70 p-1 rounded-xl border border-slate-200/50 overflow-x-auto no-scrollbar" aria-label="Navigasi Utama">
           <!-- Dynamically injected per role -->
         </nav>
+
+        <!-- Right: Notification Bell, Divider, User Profile Chip & Mobile Menu Toggle -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+
+          <!-- Notification Bell -->
+          <div id="notif-wrapper" class="relative hidden">
+            <button type="button" id="notif-bell-btn" onclick="window.Notifications.toggleDropdown()" class="relative p-2.5 rounded-xl text-slate-500 hover:text-[#0D9488] hover:bg-teal-50/80 transition-colors" title="Notifikasi Klinik & Penjemputan" aria-label="Notifikasi">
+              <i data-lucide="bell" class="w-5 h-5"></i>
+              <span id="notif-badge" class="hidden absolute top-1 right-1 min-w-[16px] h-4 px-1 bg-teal-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-white">0</span>
+            </button>
+
+            <!-- Popover Notifikasi -->
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white text-[#0F172A] rounded-2xl shadow-xl border border-slate-200 z-50 overflow-hidden">
+              <div class="px-4 py-3 bg-white border-b border-slate-100 flex items-center justify-between">
+                <span class="font-bold text-sm text-[#0F172A]">Notifikasi</span>
+                <div class="flex items-center gap-2.5 text-slate-400">
+                  <button type="button" onclick="window.Notifications.markAllRead()" class="hover:text-[#0D9488] transition flex items-center gap-1 text-xs font-medium" title="Tandai semua sudah dibaca">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" onclick="window.Notifications.toggleDropdown()" class="hover:text-slate-700 transition" title="Tutup">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs">
+                <div class="p-4 text-center text-slate-400">Memuat notifikasi...</div>
+              </div>
+              <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 text-center">
+                <button type="button" onclick="window.Notifications.markAllRead()" class="text-xs font-semibold text-[#0D9488] hover:underline">Tandai semua dibaca</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="hidden sm:block h-7 w-px bg-slate-200"></div>
+
+          <!-- User Profile Chip & Dropdown -->
+          <div id="auth-section" class="relative">
+            <!-- Injected via Auth.renderHeader() -->
+          </div>
+
+          <!-- Mobile Navigation Toggle (< lg) -->
+          <button type="button" id="mobile-menu-btn" onclick="window.App.toggleMobileMenu()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors" aria-label="Buka Menu Navigasi" title="Menu Navigasi">
+            <i data-lucide="menu" id="mobile-menu-icon" class="w-5 h-5"></i>
+          </button>
+
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Dropdown (< lg) -->
+      <div id="mobile-role-nav-wrapper" class="lg:hidden hidden pb-4 pt-2 border-t border-slate-100 bg-white">
+        <div class="space-y-2.5">
+          <!-- Mobile User Identity Strip -->
+          <div id="mobile-user-badge" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-900 mb-2">
+            <!-- Injected via Auth.renderHeader() -->
+          </div>
+          <!-- Mobile Navigation Links -->
+          <nav id="mobile-role-nav" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-sm font-medium">
+            <!-- Dynamically injected per role -->
+          </nav>
+        </div>
       </div>
     </div>
   </header>
@@ -246,23 +270,25 @@ $logoKlinikDel     = asset('images/logo-klinik-del.png');
       <!-- Active View is mounted here dynamically -->
       <div class="flex items-center justify-center min-h-[400px]">
         <div class="flex flex-col items-center gap-3">
-          <div class="w-10 h-10 border-4 border-[#35539E] border-t-transparent rounded-full animate-spin"></div>
+          <div class="w-10 h-10 border-4 border-[#0D9488] border-t-transparent rounded-full animate-spin"></div>
           <p class="text-sm text-[#64748B]">Memuat DEL-MediCare...</p>
         </div>
       </div>
     </div>
   </main>
 
-  <!-- Footer (Hidden on Login Screen, Shown when Authenticated) -->
-  <footer id="global-footer" class="bg-white border-t border-slate-200 py-4 text-left text-xs text-[#64748B] mt-auto hidden">
-    <div class="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-start">
-      <p>&copy; 2026 Institut Teknologi Del &mdash; DEL-MediCare | Klinik Pratama Yayasan Del</p>
+  <!-- Footer (Hidden on Login Screen, Shown when Authenticated, Left-Aligned) -->
+  <footer id="global-footer" class="mt-auto border-t border-slate-200/80 bg-white/60 hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 text-left">
+      <p class="text-xs sm:text-sm font-medium text-slate-500">
+        &copy; 2026 Institut Teknologi Del &mdash; <span class="text-slate-700 font-semibold">DEL-MediCare</span> | Klinik Pratama Yayasan Del
+      </p>
     </div>
   </footer>
 
   <!-- MODAL CONTAINER (For Forms, Popups, Details, etc.) -->
-  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4">
-    <div id="modal-box" class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-scale-up">
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div id="modal-box" class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-scale-up border border-slate-200/80">
       <!-- Modal Content Dynamic -->
     </div>
   </div>
